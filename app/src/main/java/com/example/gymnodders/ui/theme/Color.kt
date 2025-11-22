@@ -1,0 +1,24 @@
+package com.example.gymnodders.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+
+
+object AppColors{
+    val BrownishMenu = Color(0XFF0A2D49)
+    val BottomMenuLayout = Color(0XFF0A2D49)
+    val BottomMenuLine = Color(0XFF363636)
+    val SelectedButtonColor = Color(0xFF4CAF50)
+    val UnselectedButtonColor = Color(0XfFD7D7D7)
+    val SelectedDay = Color(0XFF1976D2)
+    val UnselectedDay = Color(0XFFF5F5F5)
+    val UnselectedDayBackground = Color(0XFFE0E0E0)
+    val SelectedDayBackground = Color(0XFFBBDEFB)
+
+    val Orange = Color(0XFFFF9800)
+    val LightOrange = Color(0XFFFFE0B2)
+    val darkGray = Color(0XFF212121)
+    val Gray = Color(0XFF9E9E9E)
+    val DarkWhite = Color(0XFFFAFAFA)
+
+}
