@@ -1,5 +1,7 @@
 package com.example.gymnodders.Logic
 
+import kotlin.collections.Set
+
 object ExerciseDatabase{
     data class ExerciseDefinition(
         val id: Int,
@@ -32,4 +34,13 @@ object ExerciseDatabase{
     fun getExerciseByName(name : String) : ExerciseDefinition{
         return exercises.find { it.name.equals(name, ignoreCase = true) }!!
     }
+
+}
+
+fun ExerciseDatabase.ExerciseDefinition.toWorkoutExercise(): Exercise{
+    return Exercise(
+        name = this.name,
+        setExercise = mutableListOf(),
+        restTime = 90
+    )
 }

@@ -1,36 +1,45 @@
 package com.example.gymnodders.Logic
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
 class Template(
     private var initialName: String = "",
-    private var initialDaysActive: List<String> = emptyList(),
-    private var initialExercises: List<String> = emptyList()
+    private var initialDaysActive: HandleWeekCreation = HandleWeekCreation(),
+    private var initialExercises: List<Exercise> = emptyList()
 ) {
     private var templateName by  mutableStateOf(initialName)
     private var templateDaysActive by mutableStateOf(initialDaysActive)
     private var templateExercises by mutableStateOf(initialExercises)
 
+
+
+    fun addExercise(exercise: Exercise) {
+        val exerciseWithNoSets = if(exercise.setExercise.isEmpty()){
+            exercise.copy(setExercise = mutableStateListOf(SetExercise()))
+        }else{
+            exercise
+        }
+        templateExercises += exerciseWithNoSets
+    }
+
     fun updateName(newTemplateName: String){
         templateName = newTemplateName
     }
-    fun updateDaysActive(daysActive: List<String>){
-        templateDaysActive = daysActive
-    }
-    fun updateExercises(listOfExercises: List<String>){
+    fun updateExercises(listOfExercises: List<Exercise>){
         templateExercises = listOfExercises
     }
 
     fun getName() : String{
         return templateName
     }
-    fun getDaysActive() : List<String>{
-        return templateDaysActive
-    }
-    fun getExercises() : List<String>{
+    fun getExercises() : List<Exercise>{
         return templateExercises
+    }
+    fun getWeekHandler() : HandleWeekCreation {
+        return templateDaysActive
     }
 }

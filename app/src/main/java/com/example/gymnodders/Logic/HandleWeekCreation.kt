@@ -13,9 +13,5 @@ class HandleWeekCreation {
             _selectedDays.value = _selectedDays.value + day
         }
     }
-
-    fun showSelectedDays(): Set<String>{
-        return _selectedDays.value
-    }
 }
 

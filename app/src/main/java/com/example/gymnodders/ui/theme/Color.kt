@@ -21,4 +21,7 @@ object AppColors{
     val Gray = Color(0XFF9E9E9E)
     val DarkWhite = Color(0XFFFAFAFA)
 
+    val GrayDark = Color(0XFF424242)
+    val GrayBlack = Color(0XFF303030)
+    val lightGray = Color(0XFFBDBDBD)
 }

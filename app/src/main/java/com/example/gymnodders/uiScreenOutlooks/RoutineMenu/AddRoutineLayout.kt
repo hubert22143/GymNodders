@@ -1,4 +1,5 @@
 package com.example.gymnodders.uiScreenOutlooks.RoutineMenu
+import android.R.attr.fontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +36,11 @@ import androidx.compose.ui.res.vectorResource
 import com.example.gymnodders.Logic.HandleWeekCreation
 import com.example.gymnodders.R
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material3.AppBarColumn
+import androidx.compose.ui.text.font.FontWeight
+import com.example.gymnodders.Logic.ExercisesManager
+import com.example.gymnodders.Logic.Template
 
 
 @Composable
@@ -44,9 +50,8 @@ fun AddRoutineLayout(
     onSave: () -> Unit,
     templateName: String,
     templateDaysActive: HandleWeekCreation,
-    templateExercises: List<String>,
+    templateExercises: Template
     ) {
-
         Column(
         modifier = Modifier
             .fillMaxSize()
@@ -72,7 +77,11 @@ fun AddRoutineLayout(
                 )
             }
 
-            Text("Routine Template")
+            Text("Routine Template",
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
+                color = AppColors.DarkWhite
+            )
 
             IconButton(onClick = { onSave()}) {
                 Icon(
@@ -95,8 +104,9 @@ fun AddRoutineLayout(
             label = {
                 Text(
                     "Template Name",
-                    fontSize = 12.sp,
-                    color = Color.White
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.DarkWhite
                 )
             },
             colors = TextFieldDefaults.colors(
@@ -110,12 +120,23 @@ fun AddRoutineLayout(
             modifier = Modifier
                 .fillMaxWidth()
         ) {
+            Row(modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start){
+                Icon(
+                    imageVector = Icons.Default.AccessTime,
+                    contentDescription = "Routine days active",
+                    modifier = Modifier
+                        .size(28.dp)
+                )
 
-            Text(
-                text = "What days would you like to be doing this routine?",
-                fontSize = 14.sp,
-                modifier = Modifier.padding(12.dp)
-            )
+                Text(
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = "Select Days",
+                    color = AppColors.DarkWhite,
+                    fontSize = 25.sp,
+                )
+            }
 
             Row(
                 modifier = Modifier
@@ -129,11 +150,11 @@ fun AddRoutineLayout(
                     Text(
                         text = day,
                         fontSize = 14.sp,
-                        color = if (isSelected) AppColors.SelectedDay else AppColors.UnselectedDay,
+                        color = if (isSelected) AppColors.DarkWhite else AppColors.GrayBlack,
                         modifier = Modifier
                             .background(
-                                if (isSelected) AppColors.SelectedDayBackground
-                                else AppColors.UnselectedButtonColor
+                                if (isSelected) AppColors.lightGray
+                                else AppColors.GrayDark,
                             )
                             .clickable { templateDaysActive.toggleDay(day) }
                             .padding(8.dp)
@@ -147,11 +168,11 @@ fun AddRoutineLayout(
                 .fillMaxWidth()
                 .padding(12.dp)
                 .weight(1f)
-                .border(1.dp, Color.DarkGray)
         ) {
 
             Text(
                 text = "Exercises:",
+                color = AppColors.DarkWhite,
                 fontSize = 20.sp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -161,11 +182,18 @@ fun AddRoutineLayout(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, Color.Gray)
                     .padding(12.dp)
             ) {
-                items(templateExercises){exercise ->
-
+                items(templateExercises.getExercises()){exercise ->
+                    ExerciseLayout(currentTemplate = templateExercises,
+                                   exercise = exercise,
+                                   onAddSet = {
+                                       ExercisesManager.addSet(exercise)
+                                   },
+                                   onRemoveSet = {setNumber ->
+                                       ExercisesManager.removeSet(exercise,setNumber)
+                                   }
+                        )
                 }
             }
 

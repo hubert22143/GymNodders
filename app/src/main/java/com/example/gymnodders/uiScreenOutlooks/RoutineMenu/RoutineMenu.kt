@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.gymnodders.Logic.ExercisesManager
 import com.example.gymnodders.Logic.HandleMainInstance
 import com.example.gymnodders.Logic.HandleWeekCreation
 import com.example.gymnodders.Logic.Template
@@ -46,32 +47,8 @@ import com.example.gymnodders.ui.theme.AppColors
 object RoutineScreen{
     const val MAIN = "ROUTINE_MENU"
     const val ADD = "ADD_ROUTINE"
+    const val SELECT = "SELECT_EXERCISE"
 }
-@Preview
-@Composable
-fun PreviewMyMenu(){
-    var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
-    var passTemplateName: String
-    var passActiveDays: HandleWeekCreation
-
-    AppBaseLayout(menuLogic = HandleMainInstance()) {
-        when(routineScreen){
-            RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD})
-            RoutineScreen.ADD -> AddRoutineLayout(
-                onBackClick = { routineScreen = RoutineScreen.MAIN },
-                addExercise = TODO(),
-                onSave = TODO(),
-                templateName = TODO(),
-                templateDaysActive = TODO(),
-                templateExercises = TODO()
-            )
-        }
-    }
-}
-
-
-
-
 @Composable
 fun RoutineMenu(menuLogic: HandleMainInstance){
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
@@ -82,11 +59,18 @@ fun RoutineMenu(menuLogic: HandleMainInstance){
             RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD})
             RoutineScreen.ADD -> AddRoutineLayout(
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
-                addExercise = TODO(),
-                onSave = TODO(),
-                templateName = TODO(),
-                templateDaysActive = TODO(),
-                templateExercises = TODO()
+                addExercise = { routineScreen = RoutineScreen.SELECT},
+                onSave = {},
+                templateName = currentTemplate.getName(),
+                templateDaysActive = currentTemplate.getWeekHandler(),
+                templateExercises = currentTemplate
+            )
+            RoutineScreen.SELECT -> ExerciseSelection(
+                onExerciseSelected = {exerciseName ->
+                    currentTemplate.addExercise(exerciseName)
+                    routineScreen = RoutineScreen.ADD
+                }
+
             )
         }
     }

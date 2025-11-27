@@ -63,7 +63,7 @@ fun WorkoutMenu(){
         ExerciseScreen.EXERCISE -> {
             SelectedCategory(selectedType = selectedCategory,
                             clickedExercise = { selectedExercise ->
-                                clickedExercise = selectedExercise
+                                clickedExercise = selectedExercise.name
                                 exerciseScreen = ExerciseScreen.DETAILS
                             }, onBack = { exerciseScreen = ExerciseScreen.CATEGORY})
         }

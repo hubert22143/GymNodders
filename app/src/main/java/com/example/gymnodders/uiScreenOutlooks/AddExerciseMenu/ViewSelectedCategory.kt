@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.gymnodders.Logic.Exercise
+import com.example.gymnodders.Logic.ExerciseDatabase
 import com.example.gymnodders.Logic.ExerciseDatabase.getExerciseByCategory
 import com.example.gymnodders.Logic.HandleMainInstance
 import com.example.gymnodders.R
@@ -42,10 +44,9 @@ import com.example.gymnodders.uiScreenOutlooks.AppBaseLayout
 
 @Composable
 fun SelectedCategory(selectedType : String = "Selected Type",
-                     clickedExercise: (String) -> Unit,
+                     clickedExercise: (ExerciseDatabase.ExerciseDefinition) -> Unit,
                      onBack: () -> Unit){
     val availableExercisesBasedOnType = getExerciseByCategory(selectedType)
-
     Column(modifier = Modifier
         .fillMaxWidth()
         .statusBarsPadding()
@@ -86,7 +87,7 @@ fun SelectedCategory(selectedType : String = "Selected Type",
                     Row(modifier = Modifier
                         .fillMaxWidth()
                         .padding(12.dp)
-                        .clickable{clickedExercise(currentExercise.name)},
+                        .clickable{clickedExercise(currentExercise)},
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween){
                         Image(
@@ -101,11 +102,6 @@ fun SelectedCategory(selectedType : String = "Selected Type",
                     }
                 }
             }
-
-
     }
-
-
     }
-
 }
