@@ -35,6 +35,7 @@ import com.example.gymnodders.Logic.ExercisesManager
 import com.example.gymnodders.Logic.HandleMainInstance
 import com.example.gymnodders.Logic.HandleWeekCreation
 import com.example.gymnodders.Logic.Template
+import com.example.gymnodders.Logic.TemplateManager
 import com.example.gymnodders.R
 import com.example.gymnodders.uiScreenOutlooks.AppBaseLayout
 import com.example.gymnodders.uiScreenOutlooks.HRLine
@@ -51,6 +52,7 @@ object RoutineScreen{
 }
 @Composable
 fun RoutineMenu(menuLogic: HandleMainInstance){
+    var templateManager by remember { mutableStateOf(TemplateManager())}
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
     val currentTemplate by remember { mutableStateOf(Template())}
 
@@ -60,7 +62,9 @@ fun RoutineMenu(menuLogic: HandleMainInstance){
             RoutineScreen.ADD -> AddRoutineLayout(
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
-                onSave = {},
+                onSave = {template ->
+                    templateManager.addTemplate(template)
+                },
                 templateName = currentTemplate.getName(),
                 templateDaysActive = currentTemplate.getWeekHandler(),
                 templateExercises = currentTemplate

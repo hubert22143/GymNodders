@@ -47,7 +47,7 @@ import com.example.gymnodders.Logic.Template
 fun AddRoutineLayout(
     addExercise: () -> Unit,
     onBackClick: () -> Unit,
-    onSave: () -> Unit,
+    onSave: (Template) -> Unit,
     templateName: String,
     templateDaysActive: HandleWeekCreation,
     templateExercises: Template
@@ -83,7 +83,7 @@ fun AddRoutineLayout(
                 color = AppColors.DarkWhite
             )
 
-            IconButton(onClick = { onSave()}) {
+            IconButton(onClick = { onSave(templateExercises)}) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = "Save",

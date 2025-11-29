@@ -1,5 +1,6 @@
 package com.example.gymnodders.ui.theme
 
+import android.icu.util.GregorianCalendar
 import androidx.compose.ui.graphics.Color
 
 
@@ -24,4 +25,6 @@ object AppColors{
     val GrayDark = Color(0XFF424242)
     val GrayBlack = Color(0XFF303030)
     val lightGray = Color(0XFFBDBDBD)
+    val Green = Color(0XFF4CAF50)
+    val Red = Color(0XFFF44336)
 }
