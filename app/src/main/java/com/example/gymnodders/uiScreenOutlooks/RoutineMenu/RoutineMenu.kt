@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,21 +27,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.gymnodders.Logic.ExercisesManager
 import com.example.gymnodders.Logic.HandleMainInstance
-import com.example.gymnodders.Logic.HandleWeekCreation
 import com.example.gymnodders.Logic.Template
 import com.example.gymnodders.Logic.TemplateManager
 import com.example.gymnodders.R
 import com.example.gymnodders.uiScreenOutlooks.AppBaseLayout
 import com.example.gymnodders.uiScreenOutlooks.HRLine
-import com.example.gymnodders.uiScreenOutlooks.NavigationPanel
 import com.example.gymnodders.ui.theme.AppColors
-
-
+import com.example.gymnodders.uiScreenOutlooks.notifications.PreviewNotificationMessage
 
 
 object RoutineScreen{
@@ -54,19 +48,22 @@ object RoutineScreen{
 fun RoutineMenu(menuLogic: HandleMainInstance){
     var templateManager by remember { mutableStateOf(TemplateManager())}
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
-    val currentTemplate by remember { mutableStateOf(Template())}
+    var currentTemplate by remember { mutableStateOf(Template())}
+    var visible by remember { mutableStateOf(false) }
 
     AppBaseLayout(menuLogic) {
         when(routineScreen){
-            RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD})
+            RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD},
+                                                         templateList = templateManager)
             RoutineScreen.ADD -> AddRoutineLayout(
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
                 onSave = {template ->
                     templateManager.addTemplate(template)
+                    currentTemplate = Template()
+                    routineScreen = RoutineScreen.MAIN
+                    visible = true
                 },
-                templateName = currentTemplate.getName(),
-                templateDaysActive = currentTemplate.getWeekHandler(),
                 templateExercises = currentTemplate
             )
             RoutineScreen.SELECT -> ExerciseSelection(
@@ -77,10 +74,17 @@ fun RoutineMenu(menuLogic: HandleMainInstance){
 
             )
         }
+        if (visible){
+            PreviewNotificationMessage(
+                templateName = currentTemplate,
+                onDisappear = { visible = false }
+            )
+        }
     }
 }
 @Composable
-fun RoutineMenuInitializer(onAddRoutine: () -> Unit) {
+fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
+                           templateList: TemplateManager) {
     var selectedTemplate by remember { mutableStateOf("MY TEMPLATES") }
 
         Column(
@@ -142,16 +146,30 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit) {
                 }
                 when(selectedTemplate == "MY TEMPLATES"){
                     true -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = "You have no saved routines yet.",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+                        if(templateList.templates.isEmpty()) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = "You have no saved routines yet.",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ){
+                                templateList.templates.forEach{template ->
+                                    RoutineTemplateCard(template = template)
+
+                                }
+                        }
                         }
                     }
                     false -> {

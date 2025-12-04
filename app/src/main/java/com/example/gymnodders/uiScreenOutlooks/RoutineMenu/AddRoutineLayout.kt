@@ -1,5 +1,4 @@
 package com.example.gymnodders.uiScreenOutlooks.RoutineMenu
-import android.R.attr.fontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,9 +35,18 @@ import androidx.compose.ui.res.vectorResource
 import com.example.gymnodders.Logic.HandleWeekCreation
 import com.example.gymnodders.R
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material3.AppBarColumn
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import com.example.gymnodders.Logic.ExercisesManager
 import com.example.gymnodders.Logic.Template
 
@@ -48,8 +56,6 @@ fun AddRoutineLayout(
     addExercise: () -> Unit,
     onBackClick: () -> Unit,
     onSave: (Template) -> Unit,
-    templateName: String,
-    templateDaysActive: HandleWeekCreation,
     templateExercises: Template
     ) {
         Column(
@@ -83,7 +89,9 @@ fun AddRoutineLayout(
                 color = AppColors.DarkWhite
             )
 
-            IconButton(onClick = { onSave(templateExercises)}) {
+            IconButton(onClick = {
+                onSave(templateExercises)
+            }) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = "Save",
@@ -95,26 +103,27 @@ fun AddRoutineLayout(
 
         BottomMenuLine()
 
-        OutlinedTextField(
-            value = templateName,
-            onValueChange = { templateName },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            label = {
-                Text(
-                    "Template Name",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = AppColors.DarkWhite
-                )
-            },
+            Text("key: " + templateExercises.hashCode().toString())
+            TextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = templateExercises.getName(),
+            onValueChange = { templateExercises.updateName(it) },
+            label = {Text("Enter your routine name", color = AppColors.DarkWhite)},
+            readOnly = false,
+            textStyle = TextStyle(
+                color = AppColors.DarkWhite,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            placeholder = { Text("Routine Name", color = AppColors.DarkWhite) },
+            singleLine = true,
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent
+                unfocusedContainerColor = AppColors.BrownishMenu,
+                focusedContainerColor = AppColors.BrownishMenu,
             )
         )
+
+
 
         Column(
             modifier = Modifier
@@ -144,8 +153,8 @@ fun AddRoutineLayout(
                     .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                templateDaysActive.weekOfDays.forEach { day ->
-                    val isSelected = templateDaysActive.selectedDays.value.contains(day)
+                templateExercises.returnWeekHandler().weekOfDays.forEach { day ->
+                    val isSelected = templateExercises.returnWeekHandler().selectedDays.contains(day)
 
                     Text(
                         text = day,
@@ -156,7 +165,7 @@ fun AddRoutineLayout(
                                 if (isSelected) AppColors.lightGray
                                 else AppColors.GrayDark,
                             )
-                            .clickable { templateDaysActive.toggleDay(day) }
+                            .clickable { templateExercises.returnWeekHandler().toggleDay(day) }
                             .padding(8.dp)
                     )
                 }
@@ -185,8 +194,7 @@ fun AddRoutineLayout(
                     .padding(12.dp)
             ) {
                 items(templateExercises.getExercises()){exercise ->
-                    ExerciseLayout(currentTemplate = templateExercises,
-                                   exercise = exercise,
+                    ExerciseLayout(exercise = exercise,
                                    onAddSet = {
                                        ExercisesManager.addSet(exercise)
                                    },

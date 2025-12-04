@@ -5,13 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -19,18 +15,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Label
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,14 +29,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gymnodders.Logic.Exercise
 import com.example.gymnodders.Logic.ExerciseDatabase.getExerciseByName
-import com.example.gymnodders.Logic.ExercisesManager
-import com.example.gymnodders.Logic.Template
 import com.example.gymnodders.ui.theme.AppColors
 import com.example.gymnodders.uiScreenOutlooks.HRLine
 
+
+
 @Composable
-fun ExerciseLayout(currentTemplate: Template,
-                   exercise: Exercise,
+fun ExerciseLayout(exercise: Exercise,
                    onAddSet: () -> Unit,
                    onRemoveSet: (Int) -> Unit){
     Card(
@@ -97,8 +86,6 @@ fun ExerciseLayout(currentTemplate: Template,
                 Text("REPS")
             }
             exercise.setExercise.forEach { set ->
-                var weight by remember {mutableStateOf("")}
-                var repetitions by remember {mutableStateOf("")}
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -108,17 +95,17 @@ fun ExerciseLayout(currentTemplate: Template,
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "${set.number}",
+                        Text(text = "${set.set}",
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center)
-                        NumberInputField(modifier = Modifier.weight(1f), value = weight , onValueChange = {weight = it}, label = "Weight:")
-                        NumberInputField(modifier = Modifier.weight(1f),value = repetitions , onValueChange = {repetitions = it}, label = "Weight:")
+                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weightInput.value , onValueChange = {newValue -> set.weightInput.value = newValue}, label = "Weight:")
+                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitionsInput.value, onValueChange = {newValue -> set.repetitionsInput.value = newValue}, label = "Repetitions:")
                         Icon(
                             modifier = Modifier.size(25.dp)
                                 .clickable{
-                                    onRemoveSet(set.number)
+                                    onRemoveSet(set.set)
                                 },
                             imageVector = Icons.Default.RestoreFromTrash,
                             contentDescription = "Remove Set"
@@ -136,7 +123,7 @@ fun ExerciseLayout(currentTemplate: Template,
     }
 }
 @Composable
-fun NumberInputField(
+fun NumberRepetitionsInputField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String = "",
@@ -145,8 +132,31 @@ fun NumberInputField(
     OutlinedTextField(
         value = value,
         onValueChange = { newValue ->
-            val regex = Regex("^\\d{0,4}(,\\d{0,1})?$")
-            if(newValue.matches(regex)){
+            val repsRegex = Regex("^\\d{0,4}$")
+            if(newValue.matches(repsRegex)){
+                onValueChange(newValue)
+            }
+        },
+        label = { Text(label) },
+        singleLine = true,
+        modifier = modifier,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number
+        )
+    )
+}
+@Composable
+fun NumberWeightInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String = "",
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { newValue ->
+            val weightRegex = Regex("^\\d{0,4}([.,]\\d{0,2})?$")
+            if(newValue.matches(weightRegex)){
                 onValueChange(newValue)
             }
         },

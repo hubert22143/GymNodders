@@ -1,17 +1,27 @@
 package com.example.gymnodders.Logic
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 
 class HandleWeekCreation {
-    val weekOfDays: Set<String> = setOf("Mon","Tue","Wed","Thu","Fri","Sat","Sun")
-    private val _selectedDays = mutableStateOf<Set<String>>(setOf())
-    val selectedDays: State<Set<String>> = _selectedDays
+    val weekOfDays = listOf<String>("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    var selectedDays = mutableStateListOf<String>()
+
     fun toggleDay(day: String){
-        if(_selectedDays.value.contains(day)){
-            _selectedDays.value = _selectedDays.value - day
-        }else{
-            _selectedDays.value = _selectedDays.value + day
+        if(selectedDays.contains(day)){
+            selectedDays.remove(day)
+        } else {
+            selectedDays.add(day)
         }
     }
-}
+    fun returnActiveDays() : MutableList<String>{
+        val activeDays = mutableListOf<String>()
+        selectedDays.forEach { activeDay->
+            activeDays.add(activeDay)
+        }
+        return activeDays
+    }
 
+
+}
