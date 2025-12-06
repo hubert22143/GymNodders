@@ -5,17 +5,17 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gymnodders"
+    namespace = "com.hubert.gymnodders"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.gymnodders"
+        applicationId = "com.hubert.gymnodders"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
