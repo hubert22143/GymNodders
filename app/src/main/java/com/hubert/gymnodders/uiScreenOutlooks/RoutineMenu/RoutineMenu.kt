@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,9 +13,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,14 +39,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hubert.gymnodders.Logic.ExerciseDatabase
 import com.hubert.gymnodders.Logic.HandleMainInstance
 import com.hubert.gymnodders.Logic.Template
 import com.hubert.gymnodders.Logic.TemplateManager
 import com.hubert.gymnodders.R
+import com.hubert.gymnodders.exerciseMenuV2.ExercisesScreenHandler
 import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.LocalTemplateManager
 import com.hubert.gymnodders.uiScreenOutlooks.notifications.PreviewNotificationMessage
 
 
@@ -52,29 +62,51 @@ object RoutineScreen{
 }
 @Composable
 fun RoutineMenu(menuLogic: HandleMainInstance){
-    var templateManager by remember { mutableStateOf(TemplateManager())}
+    var templateManager = LocalTemplateManager.current
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
     var currentTemplate by remember { mutableStateOf(Template())}
     var visible by remember { mutableStateOf(false) }
+    var index by remember { mutableStateOf(1) }
+
+    var isEditing by remember { mutableStateOf(false) }
 
     AppBaseLayout(menuLogic) {
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD},
-                                                         templateList = templateManager)
+                                                         templateList = templateManager,
+                                                         onEditClick = { templateToEdit ->
+                                                            isEditing = true
+                                                            currentTemplate = currentTemplate.createTemplateCopy(templateToEdit)
+                                                            routineScreen = RoutineScreen.ADD
+                                                         })
             RoutineScreen.ADD -> AddRoutineLayout(
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
                 onSave = {template ->
-                    templateManager.addTemplate(template)
-                    currentTemplate = Template()
-                    routineScreen = RoutineScreen.MAIN
-                    visible = true
+                    if(isEditing){
+                        templateManager.updateTemplate(currentTemplate)
+                        routineScreen = RoutineScreen.MAIN
+                        isEditing = false
+                        currentTemplate = Template()
+                    }else {
+                        val copyIsFound =
+                            templateManager.templates.any { it.getName() == template.getName() }
+                        if (copyIsFound) {
+                            template.updateName(template.getName() + "${index}")
+                            index++
+                        }
+                        templateManager.addTemplate(template)
+                        currentTemplate = Template()
+                        routineScreen = RoutineScreen.MAIN
+                        visible = true
+                    }
                 },
                 templateExercises = currentTemplate
             )
-            RoutineScreen.SELECT -> ExerciseSelection(
+            RoutineScreen.SELECT -> ExercisesScreenHandler(
                 onExerciseSelected = {exerciseName ->
-                    currentTemplate.addExercise(exerciseName)
+                    val exercise = ExerciseDatabase.createExerciseInstance(exerciseName)
+                    currentTemplate.addExercise(exercise)
                     routineScreen = RoutineScreen.ADD
                 }
 
@@ -95,7 +127,8 @@ enum class templateNav{
 }
 @Composable
 fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
-                           templateList: TemplateManager){
+                           templateList: TemplateManager,
+                           onEditClick: (Template) -> Unit){
     var currentTemplateNavigation by remember { mutableStateOf(templateNav.MY_TEMPLATES)}
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -132,8 +165,10 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
             HRLine()
             when (currentTemplateNavigation) {
                 templateNav.MY_TEMPLATES -> {
-                    templateList.templates.forEach { template ->
-                        RoutineTemplateCard(template)
+                    LazyColumn(modifier = Modifier.fillMaxWidth()){
+                        items(templateList.templates , key = {it.getId()}){ template ->
+                            RoutineTemplateCard(template = template, onEditClick = {onEditClick(template)} )
+                        }
                     }
                 }
 
