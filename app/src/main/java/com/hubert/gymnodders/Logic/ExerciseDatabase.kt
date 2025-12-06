@@ -42,6 +42,14 @@ object ExerciseDatabase{
     fun getExerciseByName(name : String) : ExerciseDefinition{
         return exercises.find { it.name.equals(name, ignoreCase = true) }!!
     }
+    fun createExerciseInstance(name : String) : Exercise{
+        val exerciseDef = getExerciseByName(name)
+        return Exercise(
+            name = exerciseDef.name,
+            setExercise = mutableListOf(),
+            restTime = 90
+        )
+    }
 
 }
 

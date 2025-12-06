@@ -76,17 +76,16 @@ enum class ExerciseScreen{
     MUSCLES
 }
 @Composable
-fun ExercisesScreenHandler(){
+fun ExercisesScreenHandler(onExerciseSelected: (String) -> Unit = {}){
     var exerciseScreen by remember { mutableStateOf(ExerciseScreen.EXERCISE)}
     var selectedCategory by remember { mutableStateOf("")}
-
-
     when(exerciseScreen){
         ExerciseScreen.EXERCISE -> {
             ExercisesLayout(
                 categoryClick = {exerciseScreen = ExerciseScreen.CATEGORY},
                 categoryChange = {if(selectedCategory=="")"CATEGORY" else "CATEGORY[$selectedCategory]"},
-                selectedCategory = selectedCategory
+                selectedCategory = selectedCategory,
+                onExerciseClick = { onExerciseSelected(it) }
             )
         }
         ExerciseScreen.CATEGORY -> {
@@ -105,7 +104,7 @@ fun ExercisesScreenHandler(){
 }
 
 @Composable
-fun ExercisesLayout(categoryClick: () -> Unit, categoryChange: () -> String, selectedCategory: String){
+fun ExercisesLayout(categoryClick: () -> Unit, categoryChange: () -> String, selectedCategory: String, onExerciseClick: (String) -> Unit){
     var isStarred by remember { mutableStateOf(false) }
     var searchInputText by remember { mutableStateOf("") }
     Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -115,7 +114,7 @@ fun ExercisesLayout(categoryClick: () -> Unit, categoryChange: () -> String, sel
                 ShowStarExercises(isStarred , onStarClick = { isStarred = !isStarred})
             }
             FilterExercises(onCategoryClick = { categoryClick() }, onCategoryChange = {categoryChange()})
-            ShowEveryExercise(selectedCategory = selectedCategory, isFavouriteSelected = isStarred)
+            ShowEveryExercise(selectedCategory = selectedCategory, isFavouriteSelected = isStarred, onExerciseClick = { onExerciseClick(it)}, searchText = searchInputText)
 
         }
     }
@@ -137,7 +136,7 @@ fun SearchInput(text : String , onTextChange: (String) -> Unit){
             cursorColor = AppColors.White.copy(alpha = 1f)
         ),
         value = text,
-        onValueChange = {onTextChange},
+        onValueChange = onTextChange,
         placeholder = {Text("Search exercises")},
         leadingIcon = {
             Icon(
@@ -172,23 +171,30 @@ fun ShowStarExercises(isStarred: Boolean , onStarClick: () -> Unit){
 }
 
 @Composable
-fun ShowEveryExercise(selectedCategory: String, isFavouriteSelected: Boolean){
+fun ShowEveryExercise(selectedCategory: String, isFavouriteSelected: Boolean, onExerciseClick: (String) -> Unit, searchText : String){
 
-    var exerciseDatabase by remember(selectedCategory, isFavouriteSelected) {
-        mutableStateOf(
-            if (isFavouriteSelected) {
+    var exerciseDatabase by remember(selectedCategory, isFavouriteSelected , searchText) {
+        val initialList = if (isFavouriteSelected) {
                 ExerciseDatabase.getAllFavouriteExercises()
             } else if (selectedCategory == "") {
                 ExerciseDatabase.getAllExercises()
             } else {
                 ExerciseDatabase.getExerciseByCategory(selectedCategory)
             }
+
+        mutableStateOf(
+        if(searchText.isNotBlank()){
+            initialList.filter{
+                it.name.contains(searchText,ignoreCase = true)
+            }
+        }else{
+            initialList
+        }
         )
     }
     LazyColumn(modifier = Modifier.fillMaxSize()){
         items(exerciseDatabase, key = {it.id}){ exercise ->
-            ExerciseCard(exercise,
-                onStarClick = {
+            ExerciseCard(exercise, onStarClick = {
                     val newStatus = !exercise.isMarked
                     if(isFavouriteSelected) {
                         exerciseDatabase = exerciseDatabase.filter { it.id != exercise.id }
@@ -201,16 +207,18 @@ fun ShowEveryExercise(selectedCategory: String, isFavouriteSelected: Boolean){
                             }
                         }
                     }
-                    ExerciseDatabase.updateExerciseFavouriteStatus(exercise.id, newStatus)
-                })
+                ExerciseDatabase.updateExerciseFavouriteStatus(exercise.id, newStatus)
+                },
+                onExerciseClick = { onExerciseClick(it) }
+            )
             HorizontalDivider(thickness = 2.dp, color = AppColors.GrayDark)
 
         }
     }
 }
 @Composable
-fun ExerciseCard(exercise: ExerciseDatabase.ExerciseDefinition, onStarClick: () -> Unit){
-    Row(modifier = Modifier.padding(15.dp)
+fun ExerciseCard(exercise: ExerciseDatabase.ExerciseDefinition, onStarClick: () -> Unit, onExerciseClick: (String) -> Unit){
+    Row(modifier = Modifier.padding(15.dp).clickable{onExerciseClick(exercise.name)}
         .fillMaxWidth()
         .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
