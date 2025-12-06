@@ -168,7 +168,6 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
         }
     }
 }
-
 @Composable
 fun HRLine(modifier: Modifier = Modifier) {
     HorizontalDivider(modifier = modifier.padding(3.dp), thickness = 1.dp, color = AppColors.Gray)

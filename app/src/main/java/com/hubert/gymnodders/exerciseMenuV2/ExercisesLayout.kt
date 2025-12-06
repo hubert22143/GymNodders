@@ -65,21 +65,11 @@ import com.hubert.gymnodders.uiScreenOutlooks.RoutineMenu.HRLine
 
 
 @Composable
-fun ExerciseMenuInitial(menulogic: HandleMainInstance){
-    AppBaseLayout(menuLogic = menulogic) {
+fun ExerciseMenuInitial(menuLogic: HandleMainInstance){
+    AppBaseLayout(menuLogic = menuLogic) {
         ExercisesScreenHandler()
     }
 }
-
-
-@Preview
-@Composable
-fun ViewMyLayout(){
-    ExerciseMenuInitial(menulogic = HandleMainInstance())
-
-}
-
-
 enum class ExerciseScreen{
     EXERCISE,
     CATEGORY,
@@ -103,10 +93,7 @@ fun ExercisesScreenHandler(){
             SelectCategory(selectedCategory = selectedCategory,
                            onCategorySelected = {
                                newCat ->
-                               selectedCategory = if(selectedCategory == newCat){""}
-                               else{
-                                   newCat
-                               }
+                               selectedCategory = if(selectedCategory == newCat){""} else{ newCat }
                            },
                            onBackClick = {exerciseScreen = ExerciseScreen.EXERCISE},
                            onRowClick = {exerciseScreen = ExerciseScreen.EXERCISE})
@@ -128,7 +115,7 @@ fun ExercisesLayout(categoryClick: () -> Unit, categoryChange: () -> String, sel
                 ShowStarExercises(isStarred , onStarClick = { isStarred = !isStarred})
             }
             FilterExercises(onCategoryClick = { categoryClick() }, onCategoryChange = {categoryChange()})
-            ShowEveryExercise(selectedCategory = selectedCategory)
+            ShowEveryExercise(selectedCategory = selectedCategory, isFavouriteSelected = isStarred)
 
         }
     }
@@ -185,11 +172,13 @@ fun ShowStarExercises(isStarred: Boolean , onStarClick: () -> Unit){
 }
 
 @Composable
-fun ShowEveryExercise(selectedCategory: String){
-    var exerciseDatabase by remember(selectedCategory) {
-        // 1. WRAP IT IN STATE
+fun ShowEveryExercise(selectedCategory: String, isFavouriteSelected: Boolean){
+
+    var exerciseDatabase by remember(selectedCategory, isFavouriteSelected) {
         mutableStateOf(
-            if(selectedCategory == "") {
+            if (isFavouriteSelected) {
+                ExerciseDatabase.getAllFavouriteExercises()
+            } else if (selectedCategory == "") {
                 ExerciseDatabase.getAllExercises()
             } else {
                 ExerciseDatabase.getExerciseByCategory(selectedCategory)
@@ -200,13 +189,19 @@ fun ShowEveryExercise(selectedCategory: String){
         items(exerciseDatabase, key = {it.id}){ exercise ->
             ExerciseCard(exercise,
                 onStarClick = {
-                    exerciseDatabase = exerciseDatabase.map {
-                        if(it.id == exercise.id){
-                            it.copy(isMarked = !it.isMarked)
-                        }else{
-                            it
+                    val newStatus = !exercise.isMarked
+                    if(isFavouriteSelected) {
+                        exerciseDatabase = exerciseDatabase.filter { it.id != exercise.id }
+                    } else {
+                        exerciseDatabase = exerciseDatabase.map {
+                            if (it.id == exercise.id) {
+                                it.copy(isMarked = newStatus)
+                            } else {
+                                it
+                            }
                         }
                     }
+                    ExerciseDatabase.updateExerciseFavouriteStatus(exercise.id, newStatus)
                 })
             HorizontalDivider(thickness = 2.dp, color = AppColors.GrayDark)
 

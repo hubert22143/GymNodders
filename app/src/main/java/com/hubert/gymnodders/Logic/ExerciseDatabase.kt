@@ -20,6 +20,10 @@ object ExerciseDatabase{
         ExerciseDefinition(7, "Bench Press", "Chest", "A compound exercise that targets the chest, shoulders, and triceps."),
         ExerciseDefinition(8, "Pull-Up", "Back", "An upper body exercise that primarily targets the latissimus dorsi and biceps.")
     )
+    fun updateExerciseFavouriteStatus(id: Int, isMarked: Boolean){
+        val exercise = getExerciseById(id)
+        exercise?.isMarked = isMarked
+    }
     fun getExerciseById(id: Int): ExerciseDefinition? {
         return exercises.find { it.id == id }
     }
@@ -28,6 +32,9 @@ object ExerciseDatabase{
     }
     fun getAllExercises(): List<ExerciseDefinition> {
         return exercises
+    }
+    fun getAllFavouriteExercises(): List<ExerciseDefinition> {
+        return exercises.filter { it.isMarked }
     }
     fun getAllCategories(): Set<String> {
         return exercises.map { it.category }.toSet()

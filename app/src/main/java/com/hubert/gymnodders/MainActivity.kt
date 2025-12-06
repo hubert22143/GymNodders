@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import com.hubert.gymnodders.Logic.HandleMainInstance
+import com.hubert.gymnodders.exerciseMenuV2.ExerciseMenuInitial
+import com.hubert.gymnodders.exerciseMenuV2.ExercisesScreenHandler
 import com.hubert.gymnodders.ui.theme.GymNoddersTheme
 import com.hubert.gymnodders.uiScreenOutlooks.AddExerciseMenu.ExerciseMenuInitializer
 import com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu.MyStartingAppMenu
@@ -30,7 +32,7 @@ fun AppNavigation(menuLogic: HandleMainInstance) {
     when (menuLogic.selectedType) {
         NavigationPanel.HOME -> MyStartingAppMenu(menuLogic = menuLogic)
         NavigationPanel.HISTORY -> HistoryMenuInitializer(menuLogic = menuLogic)
-        NavigationPanel.EXERCISES -> ExerciseMenuInitializer(menuLogic = menuLogic)
+        NavigationPanel.EXERCISES -> ExerciseMenuInitial(menuLogic = menuLogic)
         NavigationPanel.ROUTINE -> RoutineMenu(menuLogic = menuLogic)
     }
 }
