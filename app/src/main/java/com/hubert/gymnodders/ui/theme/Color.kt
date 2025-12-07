@@ -30,6 +30,12 @@ object AppColors{
     val Transparent = Color(0x00000000)
     val White = Color(0XFFFFFFFF)
     val LightBlue = Color(0XFF03A9F4)
+    val menuDarker = Color(0xFF072238)
+    val menuNoticeablyDarker = Color(0xFF051A29)
+    val menuMuchDarker = Color(0xFF03121D)
+    val menuSuperDark = Color(0xFF020B13)
+    val homeTopMenu = Color(0xFF051624)
+
 
 
 }

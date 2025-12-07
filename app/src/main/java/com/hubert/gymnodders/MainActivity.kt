@@ -1,25 +1,41 @@
 package com.hubert.gymnodders
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.hubert.gymnodders.Logic.HandleMainInstance
 import com.hubert.gymnodders.Logic.TemplateManager
+import com.hubert.gymnodders.Options.MyOptions
 import com.hubert.gymnodders.exerciseMenuV2.ExerciseMenuInitial
-import com.hubert.gymnodders.exerciseMenuV2.ExercisesScreenHandler
+import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.GymNoddersTheme
 import com.hubert.gymnodders.ui.theme.LocalTemplateManager
-import com.hubert.gymnodders.uiScreenOutlooks.AddExerciseMenu.ExerciseMenuInitializer
 import com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu.MyStartingAppMenu
 import com.hubert.gymnodders.uiScreenOutlooks.NavigationPanel
 import com.hubert.gymnodders.uiScreenOutlooks.HistoryMenu.HistoryMenuInitializer
 import com.hubert.gymnodders.uiScreenOutlooks.RoutineMenu.RoutineMenu
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
@@ -36,19 +52,78 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation(menuLogic: HandleMainInstance) {
     val templateManager = remember { TemplateManager() }
+
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val pagerState = rememberPagerState(pageCount = {4})
+
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+
+    LaunchedEffect(drawerState.isOpen){
+        val window = (context as Activity).window
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        if(drawerState.isOpen){
+            insetsController.hide(WindowInsetsCompat.Type.systemBars())
+        }else{
+            insetsController.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    LaunchedEffect(menuLogic.selectedType){
+        val targetPage = when (menuLogic.selectedType){
+            NavigationPanel.HOME -> 0
+            NavigationPanel.HISTORY -> 1
+            NavigationPanel.EXERCISES -> 2
+            NavigationPanel.ROUTINE -> 3
+        }
+        if (pagerState.currentPage != targetPage){
+            pagerState.scrollToPage(targetPage)
+        }
+    }
+
+    LaunchedEffect(pagerState){
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            val newSelection = when (page){
+                0 -> NavigationPanel.HOME
+                1 -> NavigationPanel.HISTORY
+                2 -> NavigationPanel.EXERCISES
+                3 -> NavigationPanel.ROUTINE
+                else -> NavigationPanel.HOME
+            }
+            if(menuLogic.selectedType != newSelection){
+                menuLogic.selectedType = newSelection
+            }
+        }
+    }
+
+
     CompositionLocalProvider(
         LocalTemplateManager provides templateManager
     ) {
-        when (menuLogic.selectedType) {
-            NavigationPanel.HOME -> MyStartingAppMenu(menuLogic = menuLogic)
-            NavigationPanel.HISTORY -> HistoryMenuInitializer(menuLogic = menuLogic)
-            NavigationPanel.EXERCISES -> ExerciseMenuInitial(menuLogic = menuLogic)
-            NavigationPanel.ROUTINE -> RoutineMenu(menuLogic = menuLogic)
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = (menuLogic.selectedType == NavigationPanel.HOME),
+            drawerContent = {
+                ModalDrawerSheet(
+                    drawerContainerColor = AppColors.menuNoticeablyDarker,
+                    modifier = Modifier.width(200.dp),
+                    windowInsets = WindowInsets(0,0,0,0)
+                ) {
+                    MyOptions()
+                }
+            }
+        ) {
+            HorizontalPager(
+                state = pagerState,
+            ){pageIndex ->
+                when(pageIndex){
+                    0 -> MyStartingAppMenu(menuLogic = menuLogic, onHomeMenuClick = { scope.launch { drawerState.open() } })
+                    1 -> HistoryMenuInitializer(menuLogic = menuLogic)
+                    2 -> ExerciseMenuInitial(menuLogic = menuLogic)
+                    3 -> RoutineMenu(menuLogic = menuLogic)
+                }
+            }
         }
     }
-}
-@Preview(name="App Background")
-@Composable
-fun MyAppBackground(){
-    MyStartingAppMenu(menuLogic = HandleMainInstance())
 }

@@ -19,11 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hubert.gymnodders.Logic.HandleMainInstance
 import com.hubert.gymnodders.ui.theme.AppColors
-
-
+import com.hubert.gymnodders.ui.theme.rememberFrozenNavigationBarHeight
+import kotlinx.coroutines.selects.select
 
 @Composable
 fun AppBaseLayout(menuLogic: HandleMainInstance,
@@ -45,10 +46,11 @@ fun BottomMenuLayout(items: List<NavigationPanelStructure>,
                      selectedType: NavigationPanel,
                      onItemClick: (NavigationPanel) -> Unit){
     HRLine()
+    val frozenNavigationStatusBar = rememberFrozenNavigationBarHeight()
     Row(modifier = Modifier
         .fillMaxWidth()
         .background(AppColors.BottomMenuLayout)
-        .navigationBarsPadding(),
+        .padding(bottom = frozenNavigationStatusBar),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically){
         items.forEach { item ->

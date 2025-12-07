@@ -1,9 +1,12 @@
 package com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu;
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,8 +18,10 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable;
+import androidx.compose.runtime.currentRecomposeScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.tooling.preview.Preview;
 import androidx.compose.ui.Modifier
@@ -29,47 +34,65 @@ import com.hubert.gymnodders.Logic.HandleMainInstance
 import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
 import com.hubert.gymnodders.R
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.rememberFrozenStatusBarHeight
+import kotlinx.coroutines.coroutineScope
+
+
+@Preview
+@Composable
+fun previewMyStartingAppMenu(){
+    MyStartingAppMenu(menuLogic = HandleMainInstance() , onHomeMenuClick = {})
+}
+
 
 @Composable
-fun MyStartingAppMenu(menuLogic: HandleMainInstance, modifier: Modifier = Modifier){
+fun MyStartingAppMenu(menuLogic: HandleMainInstance, modifier: Modifier = Modifier , onHomeMenuClick: () -> Unit){
     AppBaseLayout(menuLogic = menuLogic) {
-        MenuLayout()
-    }
-}
-
-
-
-@Preview(name = "Preview of Menu Layout")
-@Composable
-fun MenuLayout(modifier: Modifier = Modifier){
-    val TopWeight = 0.1f
-    val MiddleWeight = 0.8f
-    val BottomWeight = 0.1f
-    Column(modifier = Modifier.fillMaxSize()){
-    TopMenuLayout(modifier = modifier.weight(TopWeight))
-    MiddleMenuLayout(modifier = modifier.weight(MiddleWeight))
+        MenuLayout(onHomeMenuClick = {onHomeMenuClick()})
     }
 }
 
 
 
 @Composable
-fun TopMenuLayout(modifier: Modifier = Modifier){
+fun MenuLayout(modifier: Modifier = Modifier, onHomeMenuClick: () -> Unit){
+    val frozenStatusBar = rememberFrozenStatusBarHeight()
+    val frozenNavigationBar = rememberFrozenStatusBarHeight()
+    Scaffold(
+        contentWindowInsets = WindowInsets(
+            top = frozenStatusBar,
+            bottom = frozenNavigationBar
+        ),
+        modifier = modifier.fillMaxSize(),
+        topBar = {TopMenuLayout(onHomeMenuClick)}
+    ){ innerPadding ->
+        MiddleMenuLayout(modifier = Modifier.background(AppColors.BrownishMenu).padding(innerPadding))
+
+
+    }
+}
+
+
+
+@Composable
+fun TopMenuLayout(onHomeMenuClick: () -> Unit = {} ){
+    val frozenBarPadding = rememberFrozenStatusBarHeight()
     Row(verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = modifier.fillMaxWidth().statusBarsPadding()
-            ) {
+        modifier = Modifier.fillMaxWidth().background(AppColors.homeTopMenu).padding(top = frozenBarPadding )) {
         IconButton(onClick = {},
-                   modifier = Modifier.size(100.dp)) {
+                   modifier = Modifier.size(45.dp)) {
             Icon(
                 imageVector = Icons.Filled.Notifications,
                 contentDescription = "AppImage",
-                modifier = Modifier.size(80.dp)
+                tint = AppColors.White,
+                modifier = Modifier.size(35.dp)
             )
         }
-        IconButton(onClick = {}) {
+        IconButton(onClick = {onHomeMenuClick()}) {
             Icon(
                 imageVector = Icons.Filled.Menu,
+                tint = AppColors.White,
                 contentDescription = "ChangeLayoutOptions->?"
             )
         }
@@ -78,31 +101,9 @@ fun TopMenuLayout(modifier: Modifier = Modifier){
 }
 @Composable
 fun MiddleMenuLayout(modifier: Modifier = Modifier){
-    Column(modifier = modifier.fillMaxWidth(),
-           verticalArrangement = Arrangement.Center,
-           horizontalAlignment = Alignment.CenterHorizontally){
-        Box(
-            modifier = Modifier.weight(0.6f).fillMaxWidth()
-        ){
-            Image(
-                painter = painterResource(R.drawable.my_main_menu),
-                contentDescription = "Main Layout Image",
-                modifier = Modifier.fillMaxWidth().padding(20.dp),
-                contentScale = ContentScale.Crop
-            )
-        }
-        Column(
-            modifier = Modifier.weight(0.4f).fillMaxWidth(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ){
-            Text("Your next workout will appear there...",
-                color = AppColors.DarkWhite,
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp)
-            LazyColumn() {
-
-            }
-        }
+    Column(modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center){
+        Text("Something will appear there soon...",color = AppColors.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }
