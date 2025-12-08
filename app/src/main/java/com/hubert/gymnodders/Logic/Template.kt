@@ -4,7 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.serialization.Serializable
 import java.util.UUID
+
+
+
 
 class Template(
     private var initialName: String = "Initial Template Name",
@@ -17,7 +21,15 @@ class Template(
     private var templateExercises by mutableStateOf(initialExercises)
     private var templateId by mutableStateOf(initialId)
 
-
+    fun toDtoTemplate() : TemplateDTO{
+        val newTemplate = TemplateDTO(
+            name = templateName,
+            daysActive = templateDaysActive.toDTOHandleWeekCreation(),
+            exercises = templateExercises.map { it.toDtoExercises() },
+            id = templateId
+        )
+        return newTemplate
+    }
 
     fun addExercise(exercise: Exercise) {
         val exerciseWithNoSets = if(exercise.setExercise.isEmpty()){

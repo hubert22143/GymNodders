@@ -1,9 +1,16 @@
 package com.hubert.gymnodders.Logic
 import androidx.compose.runtime.mutableStateListOf
+import kotlinx.serialization.Serializable
 
-class HandleWeekCreation {
+class HandleWeekCreation(initialSelectedDays: List<String> = emptyList()){
     val weekOfDays = listOf<String>("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-    var selectedDays = mutableStateListOf<String>()
+    var selectedDays = mutableStateListOf<String>().apply{ addAll(initialSelectedDays)}
+    fun toDTOHandleWeekCreation() : HandleWeekCreationDTO{
+        val newWeek = HandleWeekCreationDTO(
+            selectedDays = selectedDays
+        )
+        return newWeek
+    }
 
     fun toggleDay(day: String){
         if(selectedDays.contains(day)){

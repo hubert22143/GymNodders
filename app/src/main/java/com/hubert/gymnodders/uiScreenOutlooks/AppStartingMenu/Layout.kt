@@ -1,5 +1,7 @@
 package com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu;
 import android.annotation.SuppressLint
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +40,7 @@ import com.hubert.gymnodders.ui.theme.rememberFrozenStatusBarHeight
 import kotlinx.coroutines.coroutineScope
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
 fun previewMyStartingAppMenu(){
@@ -45,6 +48,7 @@ fun previewMyStartingAppMenu(){
 }
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MyStartingAppMenu(menuLogic: HandleMainInstance, modifier: Modifier = Modifier , onHomeMenuClick: () -> Unit){
     AppBaseLayout(menuLogic = menuLogic) {
@@ -54,6 +58,7 @@ fun MyStartingAppMenu(menuLogic: HandleMainInstance, modifier: Modifier = Modifi
 
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MenuLayout(modifier: Modifier = Modifier, onHomeMenuClick: () -> Unit){
     val frozenStatusBar = rememberFrozenStatusBarHeight()
@@ -99,11 +104,18 @@ fun TopMenuLayout(onHomeMenuClick: () -> Unit = {} ){
 
     }
 }
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MiddleMenuLayout(modifier: Modifier = Modifier){
-    Column(modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center){
-        Text("Something will appear there soon...",color = AppColors.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally){
+        WeekLayout()
+        Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Text(
+                "Something will appear there soon...",
+                color = AppColors.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
 }

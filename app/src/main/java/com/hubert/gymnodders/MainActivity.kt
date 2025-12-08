@@ -1,8 +1,10 @@
 package com.hubert.gymnodders
 import android.app.Activity
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -19,17 +21,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.hubert.gymnodders.Logic.HandleMainInstance
 import com.hubert.gymnodders.Logic.TemplateManager
+import com.hubert.gymnodders.Logic.TemplateStorage
 import com.hubert.gymnodders.Options.MyOptions
 import com.hubert.gymnodders.exerciseMenuV2.ExerciseMenuInitial
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.GymNoddersTheme
 import com.hubert.gymnodders.ui.theme.LocalTemplateManager
+import com.hubert.gymnodders.ui.theme.LocalTemplateStorage
 import com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu.MyStartingAppMenu
 import com.hubert.gymnodders.uiScreenOutlooks.NavigationPanel
 import com.hubert.gymnodders.uiScreenOutlooks.HistoryMenu.HistoryMenuInitializer
@@ -39,6 +42,7 @@ import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -49,15 +53,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppNavigation(menuLogic: HandleMainInstance) {
+    val context = LocalContext.current
+    val savedTemplateStorage = remember { TemplateStorage(context) }
     val templateManager = remember { TemplateManager() }
+    LaunchedEffect(Unit) {
+        val loadedTemplates = savedTemplateStorage.loadTemplate()
+
+        templateManager.templates.clear()
+        templateManager.templates.addAll(loadedTemplates)
+    }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val pagerState = rememberPagerState(pageCount = {4})
 
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
 
     LaunchedEffect(drawerState.isOpen){
@@ -99,7 +111,8 @@ fun AppNavigation(menuLogic: HandleMainInstance) {
 
 
     CompositionLocalProvider(
-        LocalTemplateManager provides templateManager
+        LocalTemplateManager provides templateManager,
+                  LocalTemplateStorage provides savedTemplateStorage
     ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
