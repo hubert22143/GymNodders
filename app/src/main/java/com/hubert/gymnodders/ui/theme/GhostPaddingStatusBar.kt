@@ -16,15 +16,11 @@ fun rememberFrozenStatusBarHeight(): androidx.compose.ui.unit.Dp {
     val density = LocalDensity.current
     val statusBars = WindowInsets.statusBars
 
-    // We remember the height.
     var height by remember { mutableStateOf(0.dp) }
 
-    // Convert current system height to dp
     val currentHeightPx = statusBars.getTop(density)
     val currentHeightDp = with(density) { currentHeightPx.toDp() }
 
-    // THE TRICK: Only update our 'height' variable if the system reports a value > 0.
-    // If the system reports 0 (hidden), we ignore it and keep the old value!
     if (currentHeightDp > 0.dp) {
         height = currentHeightDp
     }

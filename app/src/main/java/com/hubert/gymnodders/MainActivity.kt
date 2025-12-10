@@ -24,20 +24,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import com.hubert.gymnodders.Logic.HandleMainInstance
-import com.hubert.gymnodders.Logic.TemplateManager
-import com.hubert.gymnodders.Logic.TemplateStorage
-import com.hubert.gymnodders.Options.MyOptions
-import com.hubert.gymnodders.exerciseMenuV2.ExerciseMenuInitial
+import com.hubert.gymnodders.logic.HandleMainInstance
+import com.hubert.gymnodders.logic.TemplateManager
+import com.hubert.gymnodders.logic.TemplateStorage
+import com.hubert.gymnodders.logic.WorkoutInstanceState
+import com.hubert.gymnodders.logic.WorkoutManager
+import com.hubert.gymnodders.options.MyOptions
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.GymNoddersTheme
 import com.hubert.gymnodders.ui.theme.LocalTemplateManager
 import com.hubert.gymnodders.ui.theme.LocalTemplateStorage
-import com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu.MyStartingAppMenu
+import com.hubert.gymnodders.ui.theme.LocalWorkoutStorage
 import com.hubert.gymnodders.uiScreenOutlooks.NavigationPanel
-import com.hubert.gymnodders.uiScreenOutlooks.HistoryMenu.HistoryMenuInitializer
-import com.hubert.gymnodders.uiScreenOutlooks.RoutineMenu.RoutineMenu
-import kotlinx.coroutines.coroutineScope
+import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExerciseMenuInitial
+import com.hubert.gymnodders.uiScreenOutlooks.appStartingMenu.MyStartingAppMenu
+import com.hubert.gymnodders.uiScreenOutlooks.historyMenu.HistoryMenuInitializer
+import com.hubert.gymnodders.uiScreenOutlooks.routineMenu.RoutineMenu
+import com.hubert.gymnodders.uiScreenOutlooks.routineMenu.StartRoutine
 import kotlinx.coroutines.launch
 
 
@@ -47,8 +50,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             GymNoddersTheme {
-                val menuLogic = remember { HandleMainInstance() }
-                AppNavigation(menuLogic)
+                val workoutManager = remember { WorkoutManager() }
+
+                CompositionLocalProvider(
+                    LocalWorkoutStorage provides workoutManager
+                ) {
+                    if (WorkoutInstanceState.isActive.value) {
+                        StartRoutine()
+                    } else {
+                        val menuLogic = remember { HandleMainInstance() }
+                        AppNavigation(menuLogic)
+                    }
+                }
             }
         }
     }
@@ -112,7 +125,7 @@ fun AppNavigation(menuLogic: HandleMainInstance) {
 
     CompositionLocalProvider(
         LocalTemplateManager provides templateManager,
-                  LocalTemplateStorage provides savedTemplateStorage
+                  LocalTemplateStorage provides savedTemplateStorage,
     ) {
         ModalNavigationDrawer(
             drawerState = drawerState,

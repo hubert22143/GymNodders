@@ -1,4 +1,6 @@
-package com.hubert.gymnodders.uiScreenOutlooks.RoutineMenu
+@file:Suppress("AssignedValueIsNeverRead")
+
+package com.hubert.gymnodders.uiScreenOutlooks.routineMenu
 
 import android.util.Log
 import androidx.compose.foundation.clickable
@@ -32,16 +34,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.Logic.ExerciseDatabase
-import com.hubert.gymnodders.Logic.HandleMainInstance
-import com.hubert.gymnodders.Logic.Template
-import com.hubert.gymnodders.Logic.TemplateManager
 import com.hubert.gymnodders.R
-import com.hubert.gymnodders.exerciseMenuV2.ExercisesScreenHandler
-import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
+import com.hubert.gymnodders.logic.ExerciseDatabase
+import com.hubert.gymnodders.logic.HandleMainInstance
+import com.hubert.gymnodders.logic.Template
+import com.hubert.gymnodders.logic.TemplateManager
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.LocalTemplateManager
 import com.hubert.gymnodders.ui.theme.LocalTemplateStorage
+import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
+import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExercisesScreenHandler
 import com.hubert.gymnodders.uiScreenOutlooks.notifications.PreviewNotificationMessage
 
 
@@ -75,15 +77,16 @@ fun RoutineMenu(menuLogic: HandleMainInstance){
                 addExercise = { routineScreen = RoutineScreen.SELECT},
                 onSave = {template ->
                     if(isEditing){
-                        templateManager.updateTemplate(currentTemplate)
+                        templateManager.updateTemplate(template)
+                        templateStorage.saveTemplate(templateManager)
+                        currentTemplate = Template()
                         routineScreen = RoutineScreen.MAIN
                         isEditing = false
-                        currentTemplate = Template()
                     }else {
                         val copyIsFound =
                             templateManager.templates.any { it.getName() == template.getName() }
                         if (copyIsFound) {
-                            template.updateName(template.getName() + "${index}")
+                            template.updateName(template.getName() + "$index")
                             index++
                         }
                         templateManager.addTemplate(template)
@@ -117,7 +120,7 @@ fun RoutineMenu(menuLogic: HandleMainInstance){
     }
 }
 
-enum class templateNav{
+enum class TemplateNav{
     MY_TEMPLATES,
     CUSTOM_TEMPLATES
 }
@@ -125,7 +128,7 @@ enum class templateNav{
 fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
                            templateList: TemplateManager,
                            onEditClick: (Template) -> Unit){
-    var currentTemplateNavigation by remember { mutableStateOf(templateNav.MY_TEMPLATES)}
+    var currentTemplateNavigation by remember { mutableStateOf(TemplateNav.MY_TEMPLATES)}
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxWidth().statusBarsPadding().navigationBarsPadding()
@@ -143,24 +146,24 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
             ) {
                 Text(
                     "My Templates",
-                    color = if(currentTemplateNavigation == templateNav.MY_TEMPLATES) AppColors.DarkWhite else AppColors.Gray,
+                    color = if(currentTemplateNavigation == TemplateNav.MY_TEMPLATES) AppColors.DarkWhite else AppColors.Gray,
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
                     modifier = Modifier.clickable {
-                        currentTemplateNavigation = templateNav.MY_TEMPLATES
+                        currentTemplateNavigation = TemplateNav.MY_TEMPLATES
                     })
                 Text(
                     "Custom Templates",
-                    color = if(currentTemplateNavigation == templateNav.CUSTOM_TEMPLATES) AppColors.DarkWhite else AppColors.Gray,
+                    color = if(currentTemplateNavigation == TemplateNav.CUSTOM_TEMPLATES) AppColors.DarkWhite else AppColors.Gray,
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
                     modifier = Modifier.clickable {
-                        currentTemplateNavigation = templateNav.CUSTOM_TEMPLATES
+                        currentTemplateNavigation = TemplateNav.CUSTOM_TEMPLATES
                     })
             }
             HRLine()
             when (currentTemplateNavigation) {
-                templateNav.MY_TEMPLATES -> {
+                TemplateNav.MY_TEMPLATES -> {
                     LazyColumn(modifier = Modifier.fillMaxWidth()){
                         items(templateList.templates , key = {it.getId()}){ template ->
                             RoutineTemplateCard(template = template, onEditClick = {onEditClick(template)} )
@@ -168,7 +171,7 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
                     }
                 }
 
-                templateNav.CUSTOM_TEMPLATES -> {
+                TemplateNav.CUSTOM_TEMPLATES -> {
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
@@ -200,6 +203,6 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
     }
 }
 @Composable
-fun HRLine(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier = modifier.padding(3.dp), thickness = 1.dp, color = AppColors.Gray)
+fun HRLine() {
+    HorizontalDivider(thickness = 1.dp, color = AppColors.Gray)
 }

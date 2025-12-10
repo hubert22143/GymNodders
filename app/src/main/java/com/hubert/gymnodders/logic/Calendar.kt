@@ -1,25 +1,15 @@
-package com.hubert.gymnodders.Logic
+package com.hubert.gymnodders.logic
 
-import android.R
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters.nextOrSame
 import java.time.temporal.TemporalAdjusters.previousOrSame
 import java.util.Locale
 
 class Calendar {
-    @RequiresApi(Build.VERSION_CODES.O)
-    fun getDaysInCurrentMonth(yearMonth: YearMonth = YearMonth.now()): List<LocalDate>{
-        val daysInMonth = yearMonth.lengthOfMonth()
-        return (1..daysInMonth).map { day ->
-            yearMonth.atDay(day)
-        }
-    }
     @RequiresApi(Build.VERSION_CODES.O)
     fun getAbbreviatedDayName(date: LocalDate) : String {
         val currentDay = date.dayOfWeek

@@ -1,6 +1,5 @@
-package com.hubert.gymnodders.Logic
+package com.hubert.gymnodders.logic
 
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import kotlinx.serialization.Serializable

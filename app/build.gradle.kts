@@ -15,8 +15,8 @@ android {
         applicationId = "com.hubert.gymnodders"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.4"
+        versionCode = 7
+        versionName = "0.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -46,6 +46,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("androidx.compose.material:material-icons-extended:<compose_version>")
     implementation("androidx.compose.foundation:foundation:1.9.4")
+    implementation("androidx.compose.material:material-icons-extended:1.7.5")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

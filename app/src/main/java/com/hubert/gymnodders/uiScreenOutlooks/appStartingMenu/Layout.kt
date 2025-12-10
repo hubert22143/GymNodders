@@ -1,11 +1,8 @@
-package com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu;
-import android.annotation.SuppressLint
+package com.hubert.gymnodders.uiScreenOutlooks.appStartingMenu
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
@@ -22,35 +17,30 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable;
-import androidx.compose.runtime.currentRecomposeScope
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.tooling.preview.Preview;
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.Logic.HandleMainInstance
-import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
-import com.hubert.gymnodders.R
+import com.hubert.gymnodders.logic.HandleMainInstance
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.rememberFrozenStatusBarHeight
-import kotlinx.coroutines.coroutineScope
+import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
 
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
-fun previewMyStartingAppMenu(){
+fun PreviewMyStartingAppMenu(){
     MyStartingAppMenu(menuLogic = HandleMainInstance() , onHomeMenuClick = {})
 }
 
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun MyStartingAppMenu(menuLogic: HandleMainInstance, modifier: Modifier = Modifier , onHomeMenuClick: () -> Unit){
+fun MyStartingAppMenu(menuLogic: HandleMainInstance, onHomeMenuClick: () -> Unit){
     AppBaseLayout(menuLogic = menuLogic) {
         MenuLayout(onHomeMenuClick = {onHomeMenuClick()})
     }
@@ -71,7 +61,7 @@ fun MenuLayout(modifier: Modifier = Modifier, onHomeMenuClick: () -> Unit){
         modifier = modifier.fillMaxSize(),
         topBar = {TopMenuLayout(onHomeMenuClick)}
     ){ innerPadding ->
-        MiddleMenuLayout(modifier = Modifier.background(AppColors.BrownishMenu).padding(innerPadding))
+        MiddleMenuLayout(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding))
 
 
     }

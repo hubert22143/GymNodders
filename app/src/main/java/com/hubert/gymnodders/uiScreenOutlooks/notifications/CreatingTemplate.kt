@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.Logic.Template
+import com.hubert.gymnodders.logic.Template
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
@@ -63,7 +63,7 @@ fun NotificationMessage(name: String,
                 modifier = Modifier.weight(1f)) {
                 Text(
                     buildAnnotatedString{
-                        append("You've created your sample template properly ")
+                        append("You've created your $name template properly ")
                         withStyle(style = SpanStyle(fontSize = 18.sp)){
                             append("\u2705")
                         }
@@ -79,7 +79,7 @@ fun NotificationMessage(name: String,
                 imageVector = Icons.Default.Close,
                 contentDescription = "Check Mark",
                 tint = AppColors.Red,
-                modifier = Modifier.offset(x = 7.dp, y = -10.dp)
+                modifier = Modifier.offset(x = 7.dp, y = (-10).dp)
                     .clickable(
                         onClick = {
                             onClose()

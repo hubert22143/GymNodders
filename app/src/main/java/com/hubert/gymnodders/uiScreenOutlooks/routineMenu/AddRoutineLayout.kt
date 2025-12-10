@@ -1,4 +1,4 @@
-package com.hubert.gymnodders.uiScreenOutlooks.RoutineMenu
+package com.hubert.gymnodders.uiScreenOutlooks.routineMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,37 +11,35 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.ui.theme.AppColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
-import com.hubert.gymnodders.R
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import com.hubert.gymnodders.Logic.ExercisesManager
-import com.hubert.gymnodders.Logic.Template
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.hubert.gymnodders.R
+import com.hubert.gymnodders.logic.ExercisesManager
+import com.hubert.gymnodders.logic.Template
+import com.hubert.gymnodders.ui.theme.AppColors
 
 
 @Composable
@@ -54,7 +52,7 @@ fun AddRoutineLayout(
         Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.BrownishMenu)
+            .background(AppColors.globalLightBlue)
             .navigationBarsPadding()
             .statusBarsPadding()
     ) {
@@ -117,8 +115,8 @@ fun AddRoutineLayout(
             placeholder = { Text("Routine Name", color = AppColors.DarkWhite) },
             singleLine = true,
             colors = TextFieldDefaults.colors(
-                unfocusedContainerColor = AppColors.BrownishMenu,
-                focusedContainerColor = AppColors.BrownishMenu,
+                unfocusedContainerColor = AppColors.globalLightBlue,
+                focusedContainerColor = AppColors.globalLightBlue,
             )
         )
 

@@ -1,16 +1,13 @@
-package com.hubert.gymnodders.Logic
+package com.hubert.gymnodders.logic
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.serialization.Serializable
-import kotlin.collections.mapOf
 
 
-object templateManagerIndex{
-    var index by  mutableStateOf(0)
+object TemplateManagerIndex{
+    var index by mutableIntStateOf(0)
 }
 
 class TemplateManager {
@@ -35,8 +32,8 @@ class TemplateManager {
             initialExercises = template.getExercises(),
         )
         templateCopy.updateId()
-        templateCopy.updateName("${template.getName()}(Copy${templateManagerIndex.index})")
-        templateManagerIndex.index++
+        templateCopy.updateName("${template.getName()}(Copy${TemplateManagerIndex.index})")
+        TemplateManagerIndex.index++
 
         templates.add(templateCopy)
         return templateCopy

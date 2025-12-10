@@ -1,6 +1,5 @@
 package com.hubert.gymnodders.uiScreenOutlooks
 
-import com.hubert.gymnodders.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -19,23 +17,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.hubert.gymnodders.Logic.HandleMainInstance
+import com.hubert.gymnodders.R
+import com.hubert.gymnodders.logic.HandleMainInstance
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.rememberFrozenNavigationBarHeight
-import kotlinx.coroutines.selects.select
 
 @Composable
 fun AppBaseLayout(menuLogic: HandleMainInstance,
                   content: @Composable () -> Unit){
-    val BottomMenuItems = getComposableItems()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.BrownishMenu)){
+    val bottomMenuItems = getComposableItems()
+    Column(modifier = Modifier.fillMaxSize().background(AppColors.globalLightBlue)){
         Box(modifier = Modifier.weight(0.8f)){
             content()
         }
             BottomMenuLayout(
-                items = BottomMenuItems,
+                items = bottomMenuItems,
                 selectedType = menuLogic.selectedType,
                 onItemClick = {menuLogic.onMenuItemSelected(it)}
             )
@@ -92,7 +89,7 @@ fun getComposableItems(): List<NavigationPanelStructure> {
 
 
 @Composable
-fun HRLine(modifier: Modifier = Modifier){
+fun HRLine(){
     HorizontalDivider(
         color = AppColors.BottomMenuLine,
         thickness = 0.5.dp

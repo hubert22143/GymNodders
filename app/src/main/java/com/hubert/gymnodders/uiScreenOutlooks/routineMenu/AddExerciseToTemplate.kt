@@ -1,4 +1,4 @@
-package com.hubert.gymnodders.uiScreenOutlooks.RoutineMenu
+package com.hubert.gymnodders.uiScreenOutlooks.routineMenu
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,11 +29,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.Logic.Exercise
-import com.hubert.gymnodders.Logic.ExerciseDatabase.getExerciseByName
+import com.hubert.gymnodders.logic.Exercise
+import com.hubert.gymnodders.logic.ExerciseDatabase.getExerciseByName
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.HRLine
-
 
 
 @Composable
@@ -57,7 +55,7 @@ fun ExerciseLayout(exercise: Exercise,
                 contentDescription = "Exercise Image",
                 modifier = Modifier.size(80.dp)
             )
-            Column() {
+            Column {
                 Text(
                     text = exercise.name,
                     fontSize = 18.sp,
@@ -121,7 +119,7 @@ fun ExerciseLayout(exercise: Exercise,
             Button(
                 modifier = Modifier.align(Alignment.End),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.BrownishMenu,
+                    containerColor = AppColors.globalLightBlue,
                     contentColor = AppColors.DarkWhite
                 ),
                 onClick = {onAddSet()},

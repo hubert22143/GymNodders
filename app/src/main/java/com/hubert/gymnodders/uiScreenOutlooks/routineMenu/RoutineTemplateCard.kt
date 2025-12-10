@@ -1,5 +1,6 @@
-package com.hubert.gymnodders.uiScreenOutlooks.RoutineMenu
+package com.hubert.gymnodders.uiScreenOutlooks.routineMenu
 
+import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -9,15 +10,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -32,17 +39,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import com.hubert.gymnodders.Logic.Template
+import com.hubert.gymnodders.logic.Template
+import com.hubert.gymnodders.logic.WorkoutInstanceState
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.LocalTemplateManager
-import com.hubert.gymnodders.uiScreenOutlooks.HRLine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -54,24 +59,24 @@ fun RoutineTemplateCard(template: Template,
     var expanded by remember { mutableStateOf(false) }
     var popupState by remember {mutableStateOf(false)}
 
-    val BringIntoViewRequester = remember {BringIntoViewRequester()}
+    val bringIntoViewRequester = remember {BringIntoViewRequester()}
     val coroutineScope = rememberCoroutineScope()
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .bringIntoViewRequester(bringIntoViewRequester = BringIntoViewRequester)
+            .bringIntoViewRequester(bringIntoViewRequester = bringIntoViewRequester)
             .padding(8.dp)
             .animateContentSize()
             .clickable{ expanded = !expanded
                        if(expanded){
                             coroutineScope.launch {
                                  delay(300)
-                                 BringIntoViewRequester.bringIntoView()
+                                 bringIntoViewRequester.bringIntoView()
                             }
                        }},
         shape = RoundedCornerShape(10.dp),
         colors = CardDefaults.cardColors(
-            containerColor = AppColors.GrayBlack
+            containerColor = AppColors.menuMuchDarker
         )
     ){
         Row(modifier = Modifier.fillMaxWidth(),
@@ -100,7 +105,7 @@ fun RoutineTemplateCard(template: Template,
                     fontWeight = FontWeight.Bold,
                 )
             }
-            Box() {
+            Box {
                 IconButton(onClick = { popupState = !popupState }) {
                     Icon(
                         imageVector = Icons.Default.Settings,
@@ -112,12 +117,12 @@ fun RoutineTemplateCard(template: Template,
                     )
                 }
                 if(popupState){
-                    DropdownMenu(expanded = popupState,
+                    DropdownMenu(expanded = true,
                         onDismissRequest = {popupState = false},
                         containerColor = AppColors.Transparent,
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp) {
-                        myTemplateSettingsOptions(
+                        MyTemplateSettingsOptions(
                             onEditClick = {popupState = false;onEditClick()},
                             onDeleteClick = {popupState = false;manager.removeTemplate(template)},
                             onCopyClick = {popupState = false;manager.createTemplateCopy(template)},
@@ -128,63 +133,82 @@ fun RoutineTemplateCard(template: Template,
             }
         }
         if(expanded){
-            Column(modifier = Modifier.fillMaxWidth().padding(5.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().background(color = AppColors.menuDarker).padding(2.dp)) {
             template.getExercises().forEach { exercise ->
                         Row(modifier = Modifier
-                            .fillMaxWidth()
-                            .background(color = AppColors.Gray),
+                            .fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically){
                             Text(
                                 modifier = Modifier.padding(3.dp),
                                 text = "ICON",
-                                fontSize = 12.sp,
+                                fontSize = 16.sp,
                                 color = AppColors.DarkWhite,
                                 fontWeight = FontWeight.Bold,
 
                             )
+                            Box(modifier = Modifier.width(200.dp)) {
+                                Text(
+                                    modifier = Modifier.padding(3.dp),
+                                    text = "Exercise Name:${exercise.name}",
+                                    color = AppColors.DarkWhite,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
 
-                            Text(
-                                modifier = Modifier.padding(3.dp),
-                                text = "Exercise Name:${exercise.name}",
-                                color = AppColors.DarkWhite,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                modifier = Modifier.padding(3.dp),
-                                text = "Rest time: ${exercise.restTime}",
-                                color = AppColors.DarkWhite,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Column(modifier = Modifier.padding(3.dp).align(Alignment.Top)) {
-                            exercise.setExercise.forEach { setExercise ->
-                                    Text(
-                                        modifier = Modifier.padding(3.dp),
-                                        text = "S:${setExercise.set} R:${setExercise.repetitionsInput.value} W:${setExercise.weightInput.value}",
-                                        color = AppColors.DarkWhite,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
+                            LazyColumn(modifier = Modifier.padding(5.dp).heightIn(max = 75.dp)) {
+                                items(exercise.setExercise) { item ->
+                                    Column {
+                                        Text(
+                                            text = "S: ${item.set}",
+                                            color = AppColors.Green,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                        Text(
+                                            text = "W: ${item.weightInput.value}",
+                                            color = AppColors.DarkWhite,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                        Text(
+                                            text = "R: ${item.repetitionsInput.value}",
+                                            color = AppColors.DarkWhite,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
                                 }
                             }
                         }
-                         HRLine(modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.size(10.dp))
+            }
+                if(template.isBiggerThanZero()) {
+                    Button(
+                        modifier = Modifier
+                            .fillMaxWidth().padding(0.dp),
+                        colors = ButtonColors(
+                            containerColor = AppColors.globalLightBlue,
+                            contentColor = AppColors.White,
+                            disabledContentColor = AppColors.White,
+                            disabledContainerColor = AppColors.globalLightBlue
+                        ),
+                        shape = RectangleShape,
+                        onClick = {
+                            val attemptingToSave = "Save Attempt"
+                            WorkoutInstanceState.isCreated(template)
+                            Log.d(attemptingToSave,"Saved instance")
+                        }) {
+                        Text("START ROUTINE", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
+                }
             }
         }
-
     }
 }
-@Preview
 @Composable
-fun PreviewmyTemplateSettingsOptions(){
-    myTemplateSettingsOptions({},{},{},{})
-
-}
-@Composable
-fun myTemplateSettingsOptions(
+fun MyTemplateSettingsOptions(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onCopyClick: () -> Unit,

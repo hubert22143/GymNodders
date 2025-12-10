@@ -1,4 +1,4 @@
-package com.hubert.gymnodders.uiScreenOutlooks.AppStartingMenu
+package com.hubert.gymnodders.uiScreenOutlooks.appStartingMenu
 
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -19,13 +19,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.Logic.Calendar
+import com.hubert.gymnodders.logic.Calendar
 import com.hubert.gymnodders.ui.theme.AppColors
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
-fun previewMyLayout(){
+fun PreviewMyLayout(){
     WeekLayout()
 
 }
@@ -41,15 +41,15 @@ fun WeekLayout() {
     val currentDay = currentMonth.getCurrentDay()
     val currentWeek = currentMonth.currentWeekDays()
     Column(
-        modifier = Modifier.fillMaxWidth().background(AppColors.BrownishMenu),
+        modifier = Modifier.fillMaxWidth().background(AppColors.globalLightBlue),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        getCurrentDayLayout(currentWeek = currentWeek, currentDay = currentDay)
-        getCurrentDayOfMonth(currentDaysOfMonth,currentDayOfMonth)
+        GetCurrentDayLayout(currentWeek = currentWeek, currentDay = currentDay)
+        GetCurrentDayOfMonth(currentDaysOfMonth,currentDayOfMonth)
     }
 }
 @Composable
-fun getCurrentDayLayout(currentWeek: List<String>, currentDay: String){
+fun GetCurrentDayLayout(currentWeek: List<String>, currentDay: String){
     Row(
         modifier = Modifier.fillMaxWidth().padding(10.dp),
         horizontalArrangement = Arrangement.SpaceBetween
@@ -67,14 +67,14 @@ fun getCurrentDayLayout(currentWeek: List<String>, currentDay: String){
     }
 }
 @Composable
-fun getCurrentDayOfMonth(currentDaysOfMonth: List<Int>, currentDay: Int){
+fun GetCurrentDayOfMonth(currentDaysOfMonth: List<Int>, currentDay: Int){
     Row(
         modifier = Modifier.fillMaxWidth().background(color = AppColors.menuDarker).padding(5.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         currentDaysOfMonth.forEach { day ->
             val isCurrentDay = (currentDay == day)
-            Box(modifier = Modifier.size(40.dp).background(color = if(isCurrentDay) AppColors.BrownishMenu else AppColors.menuMuchDarker, shape = CircleShape), contentAlignment = Alignment.Center){
+            Box(modifier = Modifier.size(40.dp).background(color = if(isCurrentDay) AppColors.globalLightBlue else AppColors.menuMuchDarker, shape = CircleShape), contentAlignment = Alignment.Center){
                 Text(
                     text = day.toString(),
                     fontSize = 16.sp,

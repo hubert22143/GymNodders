@@ -1,13 +1,12 @@
-package com.hubert.gymnodders.Logic
+package com.hubert.gymnodders.logic
 
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlinx.serialization.Serializable
 import java.util.UUID
-
-
 
 
 class Template(
@@ -51,18 +50,11 @@ class Template(
     fun updateName(newTemplateName: String){
         templateName = newTemplateName
     }
-    fun updateExercises(listOfExercises: List<Exercise>){
-        templateExercises = listOfExercises
-    }
     fun updateId(){
         templateId = UUID.randomUUID().toString()
     }
     fun returnWeekHandler() : HandleWeekCreation{
         return templateDaysActive
-    }
-    fun updateWeekHandler(newWeek : MutableList<String>){
-        templateDaysActive.selectedDays.clear()
-        templateDaysActive.selectedDays.addAll(newWeek)
     }
     fun getId() : String{
         return templateId
@@ -78,5 +70,15 @@ class Template(
     }
     fun getNumberOfexercises() : Int{
         return templateExercises.size
+    }
+    fun getExerciseAtIndex(index: MutableIntState) : Exercise {
+        val exerciseAtIndex = templateExercises.elementAt(index.intValue)
+        return exerciseAtIndex
+    }
+    fun findExerciseIndex(exercise: Exercise) : MutableIntState{
+        return mutableIntStateOf(getExercises().indexOf(exercise))
+    }
+    fun isBiggerThanZero() : Boolean{
+        return getNumberOfexercises() > 0
     }
 }

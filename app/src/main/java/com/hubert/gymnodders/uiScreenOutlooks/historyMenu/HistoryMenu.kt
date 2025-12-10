@@ -1,7 +1,7 @@
-package com.hubert.gymnodders.uiScreenOutlooks.HistoryMenu
+package com.hubert.gymnodders.uiScreenOutlooks.historyMenu
 
 import androidx.compose.runtime.Composable
-import com.hubert.gymnodders.Logic.HandleMainInstance
+import com.hubert.gymnodders.logic.HandleMainInstance
 import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
 
 @Composable

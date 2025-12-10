@@ -1,4 +1,4 @@
-package com.hubert.gymnodders.Logic
+package com.hubert.gymnodders.logic
 
 import android.content.Context
 import android.util.Log
@@ -18,7 +18,6 @@ class TemplateStorage(private val context: Context){
     fun saveTemplate(userTemplate: TemplateManager){
         val json = Json.encodeToString(userTemplate.returnAsList())
         Log.d("MyTag", json)
-
 
         context.openFileOutput(fileName,Context.MODE_PRIVATE).use{output ->
             output.write(json.toByteArray())
