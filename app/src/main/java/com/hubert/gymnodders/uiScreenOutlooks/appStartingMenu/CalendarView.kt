@@ -13,13 +13,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.Calendar
+import com.hubert.gymnodders.logic.Calendar.CalendarViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -34,18 +36,14 @@ fun PreviewMyLayout(){
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun WeekLayout() {
-    val currentMonth = Calendar()
-    val currentDayOfMonth = currentMonth.getCurrentDayOfMonth()
-    val currentDaysOfMonth = currentMonth.getCurrentWeekDaysOfMonth()
-    val currentDay = currentMonth.getCurrentDay()
-    val currentWeek = currentMonth.currentWeekDays()
+fun WeekLayout(viewModel: CalendarViewModel = CalendarViewModel()) {
+    val state by viewModel.calendarState.collectAsState()
     Column(
         modifier = Modifier.fillMaxWidth().background(AppColors.globalLightBlue),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        GetCurrentDayLayout(currentWeek = currentWeek, currentDay = currentDay)
-        GetCurrentDayOfMonth(currentDaysOfMonth,currentDayOfMonth)
+        GetCurrentDayLayout(currentWeek = state.currentAbbreviatedWeek, currentDay = state.currentAbbreviatedDay)
+        GetCurrentDayOfMonth(state.currentWeek,state.currentDay)
     }
 }
 @Composable

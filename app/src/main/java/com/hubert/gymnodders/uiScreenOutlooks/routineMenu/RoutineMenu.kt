@@ -3,6 +3,7 @@
 package com.hubert.gymnodders.uiScreenOutlooks.routineMenu
 
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.R
@@ -153,7 +155,7 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
                         currentTemplateNavigation = TemplateNav.MY_TEMPLATES
                     })
                 Text(
-                    "Custom Templates",
+                    "Custom Routines",
                     color = if(currentTemplateNavigation == TemplateNav.CUSTOM_TEMPLATES) AppColors.DarkWhite else AppColors.Gray,
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
@@ -205,4 +207,29 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
 @Composable
 fun HRLine() {
     HorizontalDivider(thickness = 1.dp, color = AppColors.Gray)
+}
+
+@Preview
+@Composable
+fun customTemplatesPreview(){
+    CustomTemplates()
+
+}
+
+
+
+
+@Composable
+fun CustomTemplates(){
+    Column(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).padding(15.dp)){
+        Text("asd")
+    }
+
+}
+@Composable
+fun PrintCustomTemplates(template: Template){
+    Row(modifier = Modifier.background(AppColors.globalLightBlue)){
+
+    }
+
 }

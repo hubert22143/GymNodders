@@ -9,6 +9,7 @@
         val name: String,
         val setExercise: MutableList<SetExercise> = mutableStateListOf(SetExercise()),
         val restTime: Int = 90
+
     ){
         fun toDtoExercises() : ExerciseDTO {
             val newDto = ExerciseDTO(
@@ -17,6 +18,9 @@
                 restTime = restTime
             )
             return newDto
+        }
+        fun getExerciseByItsName(name : String) : ExerciseDatabase.ExerciseDefinition{
+            return ExerciseDatabase.getExerciseByName(name)
         }
     }
     data class SetExercise(
