@@ -14,7 +14,6 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,14 +26,9 @@ import androidx.core.view.WindowInsetsCompat
 import com.hubert.gymnodders.logic.HandleMainInstance
 import com.hubert.gymnodders.logic.TemplateManager
 import com.hubert.gymnodders.logic.TemplateStorage
-import com.hubert.gymnodders.logic.WorkoutInstanceState
-import com.hubert.gymnodders.logic.WorkoutManager
 import com.hubert.gymnodders.options.MyOptions
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.GymNoddersTheme
-import com.hubert.gymnodders.ui.theme.LocalTemplateManager
-import com.hubert.gymnodders.ui.theme.LocalTemplateStorage
-import com.hubert.gymnodders.ui.theme.LocalWorkoutStorage
 import com.hubert.gymnodders.uiScreenOutlooks.NavigationPanel
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExerciseMenuInitial
 import com.hubert.gymnodders.uiScreenOutlooks.appStartingMenu.MyStartingAppMenu
@@ -50,18 +44,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             GymNoddersTheme {
-                val workoutManager = remember { WorkoutManager() }
-
-                CompositionLocalProvider(
-                    LocalWorkoutStorage provides workoutManager
-                ) {
-                    if (WorkoutInstanceState.isActive.value) {
-                        StartRoutine()
-                    } else {
-                        val menuLogic = remember { HandleMainInstance() }
-                        AppNavigation(menuLogic)
-                    }
-                }
+                StartRoutine()
+                val menuLogic = remember { HandleMainInstance() }
+                AppNavigation(menuLogic)
             }
         }
     }
@@ -121,12 +106,6 @@ fun AppNavigation(menuLogic: HandleMainInstance) {
             }
         }
     }
-
-
-    CompositionLocalProvider(
-        LocalTemplateManager provides templateManager,
-                  LocalTemplateStorage provides savedTemplateStorage,
-    ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             gesturesEnabled = (menuLogic.selectedType == NavigationPanel.HOME),
@@ -151,5 +130,4 @@ fun AppNavigation(menuLogic: HandleMainInstance) {
                 }
             }
         }
-    }
 }

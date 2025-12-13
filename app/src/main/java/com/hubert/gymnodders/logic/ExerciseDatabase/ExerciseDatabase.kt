@@ -1,22 +1,10 @@
-package com.hubert.gymnodders.logic
+package com.hubert.gymnodders.logic.ExerciseDatabase
 
-import java.util.UUID
+import com.hubert.gymnodders.logic.ExercisesDefinitionDatabase.ExerciseDefinition
+import com.hubert.gymnodders.logic.Muscles.Muscle
 
 object ExerciseDatabase{
-    data class Muscle(
-        val id: String = UUID.randomUUID().toString(),
-        val name: String,
-        val isPrimary: Boolean = true
-    )
-    data class ExerciseDefinition(
-        val id: Int,
-        val name: String,
-        val category: String,
-        val description: String = "",
-        val muscles: List<Muscle> = emptyList(),
-        var isMarked: Boolean = false
-    )
-    private val exercises = listOf(
+    private val exercises = mutableListOf(
         ExerciseDefinition(
             id = 1,
             name = "Push-Up",
@@ -127,10 +115,6 @@ object ExerciseDatabase{
 
         return matchingExercises.flatMap { it.muscles}.distinctBy { it.name }
      }
-    fun updateExerciseFavouriteStatus(id: Int, isMarked: Boolean){
-        val exercise = getExerciseById(id)
-        exercise?.isMarked = isMarked
-    }
     fun getExerciseById(id: Int): ExerciseDefinition? {
         return exercises.find { it.id == id }
     }
@@ -151,17 +135,11 @@ object ExerciseDatabase{
             exercises.muscles.containsAll(muscles)
         }
     }
-    fun getExerciseByName(name : String) : ExerciseDefinition{
-        return exercises.find { it.name.equals(name, ignoreCase = true) }!!
+    fun updateExerciseFavouriteStatus(id: Int, isMarked: Boolean) {
+    val index = exercises.indexOfFirst { it.id == id }
+        if(index != -1){
+            val oldItem = exercises[index]
+            exercises[index] = oldItem.copy(isMarked = isMarked)
+        }
     }
-    fun createExerciseInstance(name : String) : Exercise{
-        val exerciseDef = getExerciseByName(name)
-        return Exercise(
-            name = exerciseDef.name,
-            setExercise = mutableListOf(),
-            restTime = 90
-        )
-    }
-
 }
-

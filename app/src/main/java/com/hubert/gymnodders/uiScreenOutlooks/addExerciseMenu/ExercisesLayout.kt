@@ -54,7 +54,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.ExerciseDatabase
+import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
 import com.hubert.gymnodders.logic.HandleMainInstance
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout

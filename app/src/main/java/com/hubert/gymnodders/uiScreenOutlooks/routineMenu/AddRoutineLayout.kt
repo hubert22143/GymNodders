@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.R
 import com.hubert.gymnodders.logic.ExercisesManager
-import com.hubert.gymnodders.logic.Template
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
