@@ -10,4 +10,10 @@ class WorkoutManager : ViewModel(){
     val uiState = _uiState.asStateFlow()
 
 
+    fun addWorkout(workout: Workout){
+        _uiState.value += workout
+    }
+    fun removeWorkout(workout: Workout){
+        _uiState.value -= workout
+    }
 }

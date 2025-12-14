@@ -44,8 +44,7 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.room.ktx)
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("androidx.compose.material:material-icons-extended:<compose_version>")
     implementation("androidx.compose.foundation:foundation:1.9.4")

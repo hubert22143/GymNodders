@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class ExerciseDatabaseViewModel : ViewModel() {
-    val _uiState = MutableStateFlow(ExerciseDatabaseModel())
+    private val _uiState = MutableStateFlow(ExerciseDatabaseModel())
     val uiState = _uiState.asStateFlow()
     init {
         loadLocalExercises()

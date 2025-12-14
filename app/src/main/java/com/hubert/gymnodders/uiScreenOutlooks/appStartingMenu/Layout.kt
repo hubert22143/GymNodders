@@ -24,42 +24,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.HandleMainInstance
 import com.hubert.gymnodders.ui.theme.AppColors
-import com.hubert.gymnodders.ui.theme.rememberFrozenStatusBarHeight
 import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
 
 
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview
-@Composable
-fun PreviewMyStartingAppMenu(){
-    MyStartingAppMenu(menuLogic = HandleMainInstance() , onHomeMenuClick = {})
-}
 
-
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun MyStartingAppMenu(menuLogic: HandleMainInstance, onHomeMenuClick: () -> Unit){
-    AppBaseLayout(menuLogic = menuLogic) {
-        MenuLayout(onHomeMenuClick = {onHomeMenuClick()})
-    }
+fun MyStartingAppMenu(){
+    MenuLayout()
 }
 
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun MenuLayout(modifier: Modifier = Modifier, onHomeMenuClick: () -> Unit){
-    val frozenStatusBar = rememberFrozenStatusBarHeight()
-    val frozenNavigationBar = rememberFrozenStatusBarHeight()
+fun MenuLayout(modifier: Modifier = Modifier){
     Scaffold(
-        contentWindowInsets = WindowInsets(
-            top = frozenStatusBar,
-            bottom = frozenNavigationBar
-        ),
         modifier = modifier.fillMaxSize(),
-        topBar = {TopMenuLayout(onHomeMenuClick)}
+        topBar = {TopMenuLayout()}
     ){ innerPadding ->
         MiddleMenuLayout(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding))
 
@@ -70,11 +51,10 @@ fun MenuLayout(modifier: Modifier = Modifier, onHomeMenuClick: () -> Unit){
 
 
 @Composable
-fun TopMenuLayout(onHomeMenuClick: () -> Unit = {} ){
-    val frozenBarPadding = rememberFrozenStatusBarHeight()
+fun TopMenuLayout(){
     Row(verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth().background(AppColors.homeTopMenu).padding(top = frozenBarPadding )) {
+        modifier = Modifier.fillMaxWidth().background(AppColors.homeTopMenu)) {
         IconButton(onClick = {},
                    modifier = Modifier.size(45.dp)) {
             Icon(
@@ -84,7 +64,7 @@ fun TopMenuLayout(onHomeMenuClick: () -> Unit = {} ){
                 modifier = Modifier.size(35.dp)
             )
         }
-        IconButton(onClick = {onHomeMenuClick()}) {
+        IconButton(onClick = {}) {
             Icon(
                 imageVector = Icons.Filled.Menu,
                 tint = AppColors.White,
@@ -94,7 +74,7 @@ fun TopMenuLayout(onHomeMenuClick: () -> Unit = {} ){
 
     }
 }
-@RequiresApi(Build.VERSION_CODES.O)
+
 @Composable
 fun MiddleMenuLayout(modifier: Modifier = Modifier){
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally){

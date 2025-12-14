@@ -8,90 +8,88 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import com.hubert.gymnodders.R
-import com.hubert.gymnodders.logic.HandleMainInstance
+import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
+import com.hubert.gymnodders.logic.Navigation.HandleMainInstance
+import com.hubert.gymnodders.logic.Navigation.NavigationType
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.rememberFrozenNavigationBarHeight
+import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExerciseMenuInitial
+import com.hubert.gymnodders.uiScreenOutlooks.appStartingMenu.MenuLayout
+import com.hubert.gymnodders.uiScreenOutlooks.historyMenu.HistoryMenuInitializer
+import com.hubert.gymnodders.uiScreenOutlooks.routineMenu.RoutineMenu
+
+@Preview
+@Composable
+fun ShowMyBaseLayout(){
+    AppBaseLayout()
+}
 
 @Composable
-fun AppBaseLayout(menuLogic: HandleMainInstance,
-                  content: @Composable () -> Unit){
-    val bottomMenuItems = getComposableItems()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.globalLightBlue)){
-        Box(modifier = Modifier.weight(0.8f)){
-            content()
+fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel()){
+    val uiState = viewModel.uiState.collectAsState()
+
+    Scaffold(bottomBar = {
+        BottomMenuLayout(NavigationType.HOME,
+            {viewModel.updateCurrentInstance(it)}
+        )
+    }
+    ) {
+        innerPadding ->
+        when(uiState.value.selectedType){
+            NavigationType.HOME -> MenuLayout()
+            NavigationType.HISTORY -> HistoryMenuInitializer()
+            NavigationType.WORKOUTS -> ExerciseMenuInitial()
+            NavigationType.ROUTINE -> RoutineMenu()
         }
-            BottomMenuLayout(
-                items = bottomMenuItems,
-                selectedType = menuLogic.selectedType,
-                onItemClick = {menuLogic.onMenuItemSelected(it)}
-            )
     }
 }
+
+
 @Composable
-fun BottomMenuLayout(items: List<NavigationPanelStructure>,
-                     selectedType: NavigationPanel,
-                     onItemClick: (NavigationPanel) -> Unit){
-    HRLine()
-    val frozenNavigationStatusBar = rememberFrozenNavigationBarHeight()
+fun BottomMenuLayout(selectedType: NavigationType,
+                     onTypeChange: (NavigationType) -> Unit){
+    HorizontalDivider(thickness = 2.dp, color = AppColors.Gray)
     Row(modifier = Modifier
         .fillMaxWidth()
         .background(AppColors.BottomMenuLayout)
-        .padding(bottom = frozenNavigationStatusBar),
+        .navigationBarsPadding(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically){
-        items.forEach { item ->
-            val isSelected = item.type == selectedType
-            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).clickable{ onItemClick(item.type) },
+        val navigationList = NavigationType.entries.toTypedArray()
+        navigationList.forEach{
+            val isSelected = it.title == selectedType.title
+            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).clickable{ onTypeChange(it) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = item.contentDescription,
-                        tint = if (isSelected) AppColors.SelectedButtonColor else AppColors.UnselectedButtonColor,
-                    )
+                Icon(
+                    painter = painterResource(it.iconResId),
+                    contentDescription = it.name,
+                    tint = if (isSelected) AppColors.SelectedButtonColor else AppColors.UnselectedButtonColor,
+                )
                 Text(
-                    text = "${item.type}",
+                    text = it.title,
                     color = if (isSelected) AppColors.SelectedButtonColor else AppColors.UnselectedButtonColor
                 )
-
             }
         }
 
     }
 
-}
-enum class NavigationPanel { HOME , HISTORY , EXERCISES , ROUTINE}
-data class NavigationPanelStructure(
-    val type: NavigationPanel,
-    val icon: ImageVector,
-    val contentDescription: String
-)
-@Composable
-fun getComposableItems(): List<NavigationPanelStructure> {
-    return listOf(
-        NavigationPanelStructure(NavigationPanel.HOME, ImageVector.vectorResource(R.drawable.home), "Home"),
-        NavigationPanelStructure(NavigationPanel.HISTORY, ImageVector.vectorResource(R.drawable.date_range), "History"),
-        NavigationPanelStructure(NavigationPanel.EXERCISES, ImageVector.vectorResource(R.drawable.weight), "Workouts"),
-        NavigationPanelStructure(NavigationPanel.ROUTINE, ImageVector.vectorResource(R.drawable.calendar), "Routine")
-    )
-}
-
-
-@Composable
-fun HRLine(){
-    HorizontalDivider(
-        color = AppColors.BottomMenuLine,
-        thickness = 0.5.dp
-    )
 }

@@ -1,6 +1,7 @@
 package com.hubert.gymnodders.logic.Template
 
 import androidx.lifecycle.ViewModel
+import com.hubert.gymnodders.logic.Workout.Workout
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -15,5 +16,17 @@ class TemplateViewModel : ViewModel() {
             currentTemplate.copy(name = name)
         }
     }
-
+    fun updateDaysActive(daysActive: List<String>){
+        _uiState.update { currentTemplate ->
+            currentTemplate.copy(daysActive = daysActive)
+        }
+    }
+    fun updateExercises(exercises: List<Workout>){
+        _uiState.update { currentTemplate ->
+            currentTemplate.copy(exercises = exercises)
+        }
+    }
+    fun saveTemplate(): Template {
+        return _uiState.value
+    }
 }

@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -55,17 +56,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
-import com.hubert.gymnodders.logic.HandleMainInstance
+import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabaseViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
-import com.hubert.gymnodders.uiScreenOutlooks.AppBaseLayout
 import com.hubert.gymnodders.uiScreenOutlooks.routineMenu.HRLine
 
 
 @Composable
-fun ExerciseMenuInitial(menuLogic: HandleMainInstance){
-    AppBaseLayout(menuLogic = menuLogic) {
-        ExercisesScreenHandler()
-    }
+fun ExerciseMenuInitial(){
+    ExercisesScreenHandler()
 }
 enum class ExerciseScreen{
     EXERCISE,
@@ -73,44 +71,27 @@ enum class ExerciseScreen{
     MUSCLES
 }
 @Composable
-fun ExercisesScreenHandler(onExerciseSelected: (String) -> Unit = {}){
+fun ExercisesScreenHandler(viewModel: ExerciseMenuViewModel = ExerciseMenuViewModel()){
     var exerciseScreen by remember { mutableStateOf(ExerciseScreen.EXERCISE)}
-    var selectedCategory by remember { mutableStateOf("")}
-
-    var selectedMuscle = remember { mutableStateListOf<ExerciseDatabase.Muscle>() }
-    val everyAvailableMuscle by remember {
-        derivedStateOf {
-            if(selectedMuscle.isEmpty()){
-                ExerciseDatabase.getAllUniqueMuscles()
-            }else{
-                ExerciseDatabase.getAllMusclesContainingAnyOfMuscle(selectedMuscle)
-            }
-        }
-    }
-
-    val muscleNameList by derivedStateOf {
-        selectedMuscle.map { it.name.take(3) + "..." }
-    }
-
+    val uiState by viewModel.uiState.collectAsState()
     when(exerciseScreen){
         ExerciseScreen.EXERCISE -> {
             ExercisesLayout(
                 categoryClick = {
-                    @Suppress("AssignedValueIsNeverRead")
                     exerciseScreen = ExerciseScreen.CATEGORY
                 },
-                categoryChange = {if(selectedCategory=="")"CATEGORY" else "CATEGORY[$selectedCategory]"},
-                selectedCategory = selectedCategory,
-                onExerciseClick = { onExerciseSelected(it) },
+                categoryChange = {if(uiState.selectedCategory=="")"CATEGORY" else "CATEGORY[${uiState.selectedCategory}]"},
+                selectedCategory = uiState.selectedCategory,
+                onExerciseClick = {  },
                 onMusclesClick = { exerciseScreen = ExerciseScreen.MUSCLES },
-                selectedMuscles = selectedMuscle.toList(),
-                muscleChange = {if(muscleNameList.isEmpty())"MUSCLES" else "MUSCLES[${muscleNameList}]"}
+                selectedMuscles = uiState.selectedMuscles,
+                muscleChange = {if(uiState.selectedMuscles.isEmpty())"MUSCLES" else "MUSCLES[${uiState.selectedMuscles}]"}
             )
         }
         ExerciseScreen.CATEGORY -> {
-            SelectCategory(selectedCategory = selectedCategory,
+            SelectCategory(selectedCategory = uiState.selectedCategory,
                            onCategorySelected = { newCat ->
-                               selectedCategory = if(selectedCategory == newCat){""} else{ newCat }
+
                            },
                            onBackClick = {exerciseScreen = ExerciseScreen.EXERCISE},
                            muscleCategories = (ExerciseDatabase.getAllCategories().toList()),
@@ -216,50 +197,13 @@ fun ShowStarExercises(isStarred: Boolean , onStarClick: () -> Unit){
 }
 
 @Composable
-fun ShowEveryExercise(selectedMuscles: List<ExerciseDatabase.Muscle>,
-                      selectedCategory: String,
-                      isFavouriteSelected: Boolean,
-                      onExerciseClick: (String) -> Unit,
-                      searchText : String){
+fun ShowEveryExercise(viewModel: ExerciseDatabaseViewModel = ExerciseDatabaseViewModel()){
+    val uiState = viewModel.uiState.collectAsState()
 
-    var exerciseDatabase by remember(selectedCategory, isFavouriteSelected , searchText,selectedMuscles) {
-        val initialList = if (isFavouriteSelected) {
-            ExerciseDatabase.getAllFavouriteExercises()
-        } else if(selectedMuscles.isNotEmpty()) {
-            ExerciseDatabase.getAllExercisesContainingMuscles(selectedMuscles)
-        } else if (selectedCategory == "") {
-            ExerciseDatabase.getAllExercises()
-        } else{
-            ExerciseDatabase.getExerciseByCategory(selectedCategory)
-        }
-        mutableStateOf(
-            if(searchText.isNotBlank()){
-                initialList.filter{
-                    it.name.contains(searchText,ignoreCase = true)
-                }
-            }else{
-                initialList
-            }
-        )
-    }
     LazyColumn(modifier = Modifier.fillMaxSize()){
-        items(exerciseDatabase, key = {it.id}){ exercise ->
-            ExerciseCard(exercise, onStarClick = {
-                    val newStatus = !exercise.isMarked
-                exerciseDatabase = if(isFavouriteSelected) {
-                    exerciseDatabase.filter { it.id != exercise.id }
-                } else {
-                    exerciseDatabase.map {
-                        if (it.id == exercise.id) {
-                            it.copy(isMarked = newStatus)
-                        } else {
-                            it
-                        }
-                    }
-                }
-                ExerciseDatabase.updateExerciseFavouriteStatus(exercise.id, newStatus)
-                },
-                onExerciseClick = { onExerciseClick(it) }
+        items(uiState.value.exercisesList, key = {it.id}){ exercise ->
+            ExerciseCard(exercise, onStarClick = {viewModel.updateExerciseFavouriteStatus(exercise.id,!exercise.isMarked)},
+                onExerciseClick = { onExerciseClick(exercise) }
             )
             HorizontalDivider(thickness = 2.dp, color = AppColors.GrayDark)
 
@@ -426,8 +370,7 @@ fun CategoryCard(
 @Composable
 fun SelectMuscles(everyMuscle: List<ExerciseDatabase.Muscle>,
                   onApplyButton: () -> Unit,
-                  onBackClick: () -> Unit,
-                  selectedMuscles : List<ExerciseDatabase.Muscle> = emptyList(),
+                  onBackClick: () -> Unit, ,
                   onRowClick: (ExerciseDatabase.Muscle) -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().background(AppColors.globalLightBlue).statusBarsPadding()

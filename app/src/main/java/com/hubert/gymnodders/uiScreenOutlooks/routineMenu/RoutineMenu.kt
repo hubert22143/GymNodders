@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.R
 import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
-import com.hubert.gymnodders.logic.HandleMainInstance
+import com.hubert.gymnodders.logic.Navigation.HandleMainInstance
 import com.hubert.gymnodders.logic.TemplateManager
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.ui.theme.LocalTemplateManager
@@ -54,17 +53,13 @@ object RoutineScreen{
     const val SELECT = "SELECT_EXERCISE"
 }
 @Composable
-fun RoutineMenu(menuLogic: HandleMainInstance){
-    val templateStorage = LocalTemplateStorage.current
-    val templateManager = LocalTemplateManager.current
+fun RoutineMenu(){
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
-    var currentTemplate by remember { mutableStateOf(Template())}
     var visible by remember { mutableStateOf(false) }
     var index by remember { mutableIntStateOf(1) }
 
     var isEditing by remember { mutableStateOf(false) }
 
-    AppBaseLayout(menuLogic) {
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD},
                                                          templateList = templateManager,
@@ -78,9 +73,6 @@ fun RoutineMenu(menuLogic: HandleMainInstance){
                 addExercise = { routineScreen = RoutineScreen.SELECT},
                 onSave = {template ->
                     if(isEditing){
-                        templateManager.updateTemplate(template)
-                        templateStorage.saveTemplate(templateManager)
-                        currentTemplate = Template()
                         routineScreen = RoutineScreen.MAIN
                         isEditing = false
                     }else {
@@ -119,7 +111,6 @@ fun RoutineMenu(menuLogic: HandleMainInstance){
             )
         }
     }
-}
 
 enum class TemplateNav{
     MY_TEMPLATES,
