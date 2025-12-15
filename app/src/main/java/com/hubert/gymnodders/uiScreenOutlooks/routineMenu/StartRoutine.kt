@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,24 +60,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.Exercise
-import com.hubert.gymnodders.logic.ExercisesManager
-import com.hubert.gymnodders.logic.WorkoutInstanceState
+import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
+import com.hubert.gymnodders.logic.Template.Template
+import com.hubert.gymnodders.logic.Template.TemplateViewModel
+import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
-import com.hubert.gymnodders.ui.theme.LocalWorkoutStorage
 
 
-@Preview
-@Composable
-fun previewRoutine(){
-    StartRoutine()
-}
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun StartRoutine(){
-    val workoutStorage = LocalWorkoutStorage.current
-    val currentTemplate = WorkoutInstanceState.getCurrentTemplate()
+fun StartRoutine(viewModel: TemplateViewModel){
+
 
     var currentIndex = remember { mutableIntStateOf(0) }
     var currentExercise = remember { mutableStateOf(currentTemplate.getExercises()[0]) }
@@ -94,19 +89,16 @@ fun StartRoutine(){
             contentColor = AppColors.White,
             modifier = Modifier.fillMaxSize(),
             topBar = {
-                topBarContent(currentTemplate = WorkoutInstanceState.getCurrentTemplate(),
-                    onDeleteWorkout = { WorkoutInstanceState.isDiscarded()},
-                    onSaveWorkout = {
-                        workoutStorage.addInstance(WorkoutInstanceState)
-                        WorkoutInstanceState.isDiscarded()
-                    })
+                topBarContent(currentTemplate = {},
+                    onDeleteWorkout = {},
+                    onSaveWorkout = {})
             },
             bottomBar = {
                 bottomBarContent(
-                    currentTemplate,
+                    template = {},
                     onBottomBarDotClick = {
                         currentIndex.intValue = it;
-                        currentExercise.value = currentTemplate.getExercises()[currentIndex.intValue]
+                        currentExercise = {}
                     },currentIndex
                 )
             })
@@ -131,7 +123,7 @@ fun topBarContent(currentTemplate: Template,onDeleteWorkout: () -> Unit,onSaveWo
         }
         Column(modifier = Modifier.weight(0.5f).padding(start = 35.dp)) {
             Text(
-                currentTemplate.getName(),
+                currentTemplate.name,
                 lineHeight = 30.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -166,8 +158,7 @@ fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,curr
     Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).navigationBarsPadding().padding(20.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically){
-        template.getExercises().mapIndexed { index,exercise ->
-
+        template.exercises.mapIndexed { index,exercise ->
             IconButton(modifier = Modifier.padding(10.dp),
                 onClick = {onBottomBarDotClick(index)}) {
                 Icon(
@@ -181,14 +172,14 @@ fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,curr
     }
 }
 @Composable
-fun mainContent(modifier: Modifier, currentExercise: MutableState<Exercise>){
+fun mainContent(modifier: Modifier, exercise: Workout){
     Column(modifier = modifier.fillMaxSize()) {
-        displayRoutineData(currentExercise)
-        displayExerciseData(currentExercise)
+        displayRoutineData(exercise)
+        displayExerciseData(exercise)
     }
 }
 @Composable
-fun displayRoutineData(currentExercise: MutableState<Exercise>){
+fun displayRoutineData(currentExercise: Workout){
     Card(modifier = Modifier.fillMaxWidth().padding(20.dp),
          colors = CardDefaults.cardColors(
              containerColor = AppColors.menuDarker,
@@ -203,14 +194,14 @@ fun displayRoutineData(currentExercise: MutableState<Exercise>){
             }
             Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween){
                 Text("...", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("${currentExercise.value.restTime}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("${currentExercise.restTime}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(modifier = Modifier.clickable{},text = "...", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 @Composable
-fun displayExerciseData(currentExercise: MutableState<Exercise>){
+fun displayExerciseData(currentExercise: Workout){
     Column(modifier = Modifier.fillMaxWidth().padding(20.dp)){
         displayCurrentExerciseInfo(currentExercise)
         Spacer(modifier = Modifier.height(30.dp))
@@ -218,7 +209,7 @@ fun displayExerciseData(currentExercise: MutableState<Exercise>){
     }
 }
 @Composable
-fun displayCurrentExerciseInfo(currentExercise: MutableState<Exercise>){
+fun displayCurrentExerciseInfo(currentExercise: Workout){
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         IconButton(modifier = Modifier.weight(0.3f), onClick = {}) {
             Icon(
@@ -227,7 +218,7 @@ fun displayCurrentExerciseInfo(currentExercise: MutableState<Exercise>){
                 contentDescription = "Exercise Icon"
             )
         }
-        Text(currentExercise.value.name, fontSize = 18.sp, fontWeight = FontWeight.Bold,fontFamily = FontFamily.Serif)
+        Text(currentExercise.name, fontSize = 18.sp, fontWeight = FontWeight.Bold,fontFamily = FontFamily.Serif)
         Box(modifier = Modifier.weight(0.7f).padding(horizontal = 30.dp), contentAlignment = Alignment.CenterEnd) {
             IconButton(onClick = {}) {
                 Icon(
@@ -239,7 +230,7 @@ fun displayCurrentExerciseInfo(currentExercise: MutableState<Exercise>){
     }
 }
 @Composable
-fun displayCurrentExerciseSets(currentExercise: MutableState<Exercise>){
+fun displayCurrentExerciseSets(currentExercise: Workout){
         Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 "SET",
@@ -267,20 +258,20 @@ fun displayCurrentExerciseSets(currentExercise: MutableState<Exercise>){
             )
         }
     LazyColumn(modifier = Modifier.fillMaxWidth().height(300.dp)) {
-        items(currentExercise.value.setExercise, key = {it.id}) { item ->
+        itemsIndexed(currentExercise.sets,key = {_,item -> item.id}){index,item ->
             Row(
-                modifier = Modifier.fillMaxWidth().background(if(item.set%2==1) AppColors.globalLightBlue else AppColors.menuDarker),
+                modifier = Modifier.fillMaxWidth().background(if(item.weightInput=="") AppColors.globalLightBlue else AppColors.menuDarker),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     IconButton(onClick = {}) {
-                        Text(text = "${item.currentSet()}",fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "${item.}",fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 previousInput("...", {}, modifier = Modifier.weight(1f))
                 weightInput(
-                    item.weightInput.value,
+                    item.weightInput,
                     {item.changeWeight(it)},
                     modifier = Modifier.weight(1f)
                 )
@@ -368,6 +359,5 @@ fun displaySetMarkings(){
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center){
             Text("Select Set Type", fontSize = 19.sp, fontWeight = FontWeight.Bold,color = AppColors.White)
         }
-        HRLine()
     }
 }

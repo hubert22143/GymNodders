@@ -1,6 +1,5 @@
 package com.hubert.gymnodders.uiScreenOutlooks.routineMenu
 
-import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -17,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,14 +44,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.Template.Template
+import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun RoutineTemplateCard(template: Template,
-                        onEditClick: () -> Unit){
+fun RoutineTemplateCard(viewModel: TemplateManagerViewModel,
+                        template: Template,
+                        onEditClick: () -> Unit,
+                        onStartRoutine: (Template) -> Unit){
     var expanded by remember { mutableStateOf(false) }
     var popupState by remember {mutableStateOf(false)}
 
@@ -121,8 +123,8 @@ fun RoutineTemplateCard(template: Template,
                         shadowElevation = 0.dp) {
                         MyTemplateSettingsOptions(
                             onEditClick = {popupState = false;onEditClick()},
-                            onDeleteClick = {popupState = false;manager.removeTemplate(template)},
-                            onCopyClick = {popupState = false;manager.createTemplateCopy(template)},
+                            onDeleteClick = {popupState = false;viewModel.removeTemplate(template)},
+                            onCopyClick = {popupState = false;viewModel.createCopyOfTemplate(template)},
                             onReorderClick = {popupState = false}
                         )
                     }
@@ -155,10 +157,10 @@ fun RoutineTemplateCard(template: Template,
                             }
 
                             LazyColumn(modifier = Modifier.padding(5.dp).heightIn(max = 75.dp)) {
-                                items(exercise.sets) { item ->
+                                itemsIndexed(exercise.sets) {index, item ->
                                     Column {
                                         Text(
-                                            text = "S: ${item.set}",
+                                            text = "S: ${index + 1}",
                                             color = AppColors.Green,
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,
@@ -181,24 +183,16 @@ fun RoutineTemplateCard(template: Template,
                         }
                 Spacer(Modifier.size(10.dp))
             }
-                if(template.isBiggerThanZero()) {
-                    Button(
-                        modifier = Modifier
-                            .fillMaxWidth().padding(0.dp),
-                        colors = ButtonColors(
-                            containerColor = AppColors.globalLightBlue,
-                            contentColor = AppColors.White,
-                            disabledContentColor = AppColors.White,
-                            disabledContainerColor = AppColors.globalLightBlue
-                        ),
-                        shape = RectangleShape,
-                        onClick = {
-                            val attemptingToSave = "Save Attempt"
-                            WorkoutInstanceState.isCreated(template)
-                            Log.d(attemptingToSave,"Saved instance")
-                        }) {
-                        Text("START ROUTINE", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    }
+                Button(modifier = Modifier.fillMaxWidth().padding(0.dp),
+                    colors = ButtonColors(
+                        containerColor = AppColors.globalLightBlue,
+                        contentColor = AppColors.White,
+                        disabledContentColor = AppColors.White,
+                        disabledContainerColor = AppColors.globalLightBlue
+                    ),
+                    shape = RectangleShape,
+                    onClick = {onStartRoutine(template)}) {
+                    Text("START ROUTINE", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

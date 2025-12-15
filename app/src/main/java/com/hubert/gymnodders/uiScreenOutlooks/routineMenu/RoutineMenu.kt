@@ -41,18 +41,21 @@ object RoutineScreen{
     const val MAIN = "ROUTINE_MENU"
     const val ADD = "ADD_ROUTINE"
     const val SELECT = "SELECT_EXERCISE"
+    const val START_ROUTINE = "START ROUTINE"
 }
 @Composable
 fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()){
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
     val uiState by viewModel.uiState.collectAsState()
         when(routineScreen){
-            RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD},
-                                                         templateList = uiState.templates,
-                                                         onEditClick = { template ->
-                                                             viewModel.currentlyEditingTemplate(template)
-                                                            routineScreen = RoutineScreen.ADD
-                                                         })
+            RoutineScreen.MAIN -> RoutineMenuInitializer(
+                viewModel = viewModel,
+                onAddRoutine = {routineScreen = RoutineScreen.ADD},
+                onEditClick = { template ->
+                    viewModel.currentlyEditingTemplate(template)
+                    routineScreen = RoutineScreen.ADD
+                },
+                onStartRoutine = {})
             RoutineScreen.ADD -> AddRoutineLayout(
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
@@ -60,6 +63,7 @@ fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()
                 currentTemplate = uiState.currentEditedTemplate
             )
             RoutineScreen.SELECT -> ExercisesScreenHandler()
+            RoutineScreen.START_ROUTINE -> StartRoutine()
         }
     }
 
@@ -68,10 +72,12 @@ enum class TemplateNav{
     CUSTOM_TEMPLATES
 }
 @Composable
-fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
-                           templateList: List<Template>,
-                           onEditClick: (Template) -> Unit){
+fun RoutineMenuInitializer(viewModel: TemplateManagerViewModel,
+                           onAddRoutine: () -> Unit,
+                           onEditClick: (Template) -> Unit,
+                           onStartRoutine: (Template) -> Unit){
     var currentTemplateNavigation by remember { mutableStateOf(TemplateNav.MY_TEMPLATES)}
+    val uiState by viewModel.uiState.collectAsState()
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -111,8 +117,11 @@ fun RoutineMenuInitializer(onAddRoutine: () -> Unit,
             when (currentTemplateNavigation) {
                 TemplateNav.MY_TEMPLATES -> {
                     LazyColumn(modifier = Modifier.fillMaxWidth()){
-                        items(templateList , key = {it.id}){ template ->
-                            RoutineTemplateCard(template = template, onEditClick = {onEditClick(template)} )
+                        items(uiState.templates , key = {it.id}){ template ->
+                            RoutineTemplateCard(template = template,
+                                onEditClick = {onEditClick(template)},
+                                viewModel = viewModel,
+                                onStartRoutine = onStartRoutine )
                         }
                     }
                 }

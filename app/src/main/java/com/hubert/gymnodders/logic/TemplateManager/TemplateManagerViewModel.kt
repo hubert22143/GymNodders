@@ -6,6 +6,7 @@ import com.hubert.gymnodders.logic.Template.Template
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.UUID
 
 class TemplateManagerViewModel : ViewModel(){
     private val _uiState = MutableStateFlow(TemplateManagerModel())
@@ -26,6 +27,21 @@ class TemplateManagerViewModel : ViewModel(){
     fun currentlyEditingTemplate(template: Template){
         _uiState.update { it.copy(currentEditedTemplate = template, isEditing = true) }
     }
+    fun createCopyOfTemplate(template: Template){
+        _uiState.update {
+            val copyTemplate = it.templates.flatMap {
+                if(it.id == template.id){
+                    val copyTemplate = it.copy(id = UUID.randomUUID().toString(), name = "${it.name} (Copy)")
+                    listOf(it,copyTemplate)
+                }else{
+                    listOf(it)
+                }
+            }
+            it.copy(templates = copyTemplate)
+        }
+    }
+
+
     fun addTemplate(template: Template){
         _uiState.update { it.copy(templates = it.templates + template ) }
     }

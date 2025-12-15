@@ -201,12 +201,7 @@ fun AddRoutineLayout(
                     .padding(12.dp)
             ) {
                 items(uiState.value.exercises, key = {it.id}){ exercise ->
-                    ExerciseLayout(exercise = exercise,
-                                   onAddSet = { ExercisesManager.addSet(exercise) },
-                                   onRemoveSet = {setNumber ->
-                                       ExercisesManager.removeSet(exercise,setNumber)
-                                   }
-                        )
+                    ExerciseLayout(exercise = exercise, viewModel = viewModel)
                 }
             }
         }

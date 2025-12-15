@@ -30,15 +30,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
-import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
+import com.hubert.gymnodders.logic.Template.TemplateViewModel
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
 @Composable
-fun ExerciseLayout(exercise: Workout,
-                   onAddSet: () -> Unit,
-                   onRemoveSet: (Int) -> Unit){
+fun ExerciseLayout(viewModel: TemplateViewModel,
+                   exercise: Workout){
     Card(
         modifier = Modifier.padding(bottom = 6.dp),
         shape = RoundedCornerShape(6.dp),
@@ -47,7 +46,9 @@ fun ExerciseLayout(exercise: Workout,
         )
     ) {
         Row(
-            modifier = Modifier.padding(3.dp).fillMaxWidth(),
+            modifier = Modifier
+                .padding(3.dp)
+                .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
             Icon(
@@ -75,7 +76,8 @@ fun ExerciseLayout(exercise: Workout,
         Column(
             modifier = Modifier
                 .padding(6.dp)
-                .background(AppColors.Gray).fillMaxWidth(),
+                .background(AppColors.Gray)
+                .fillMaxWidth(),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -86,7 +88,7 @@ fun ExerciseLayout(exercise: Workout,
                 Text("WEIGHT(kg)", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
                 Text("REPS", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
             }
-            exercise.sets.forEach { set ->
+            exercise.sets.forEachIndexed { index,set ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -96,17 +98,18 @@ fun ExerciseLayout(exercise: Workout,
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "${set.set}", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold,
+                        Text(text = "${index}", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center)
-                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weightInput , onValueChange = {newValue -> set.weightInput = newValue}, label = "Weight:")
-                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitionsInput, onValueChange = {newValue -> set.repetitionsInput = newValue}, label = "Repetitions:")
+                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weightInput , onValueChange ={viewModel.updateWeight(exercise,it,set)}, label = "Weight:")
+                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitionsInput, onValueChange = { viewModel.updateRepetitions(exercise,it,set) }, label = "Repetitions:")
                         Icon(
-                            modifier = Modifier.size(25.dp)
-                                .clickable{
-                                    onRemoveSet(set.set)
+                            modifier = Modifier
+                                .size(25.dp)
+                                .clickable {
+                                    viewModel.removeSet(exercise, set)
                                 },
                             imageVector = Icons.Default.RestoreFromTrash,
                             contentDescription = "Remove Set"
@@ -120,7 +123,7 @@ fun ExerciseLayout(exercise: Workout,
                     containerColor = AppColors.globalLightBlue,
                     contentColor = AppColors.DarkWhite
                 ),
-                onClick = {onAddSet()},
+                onClick = {viewModel.addSet(exercise)},
             ){
                 Text("Add Set", color = AppColors.DarkWhite , fontSize = 12.sp , fontWeight = FontWeight.Bold)
             }
