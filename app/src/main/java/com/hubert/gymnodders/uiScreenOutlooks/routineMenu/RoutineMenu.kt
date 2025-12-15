@@ -45,11 +45,10 @@ object RoutineScreen{
 @Composable
 fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()){
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
-    val uiState = viewModel.uiState.collectAsState()
-
+    val uiState by viewModel.uiState.collectAsState()
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(onAddRoutine = {routineScreen = RoutineScreen.ADD},
-                                                         templateList = uiState.value.templates,
+                                                         templateList = uiState.templates,
                                                          onEditClick = { template ->
                                                              viewModel.currentlyEditingTemplate(template)
                                                             routineScreen = RoutineScreen.ADD
@@ -57,15 +56,10 @@ fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()
             RoutineScreen.ADD -> AddRoutineLayout(
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
-                onSave = {}
+                onSave = { viewModel.currentlySavedTemplate(it) },
+                currentTemplate = uiState.currentEditedTemplate
             )
-
-            RoutineScreen.SELECT -> ExercisesScreenHandler(
-                onExerciseSelected = {exerciseName ->
-                    routineScreen = RoutineScreen.ADD
-                }
-
-            )
+            RoutineScreen.SELECT -> ExercisesScreenHandler()
         }
     }
 

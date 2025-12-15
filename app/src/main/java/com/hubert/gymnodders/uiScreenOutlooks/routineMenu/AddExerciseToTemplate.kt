@@ -29,14 +29,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.Exercise
-import com.hubert.gymnodders.logic.ExerciseDatabase.getExerciseByName
+import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
+import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
+import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
-import com.hubert.gymnodders.uiScreenOutlooks.HRLine
 
 
 @Composable
-fun ExerciseLayout(exercise: Exercise,
+fun ExerciseLayout(exercise: Workout,
                    onAddSet: () -> Unit,
                    onRemoveSet: (Int) -> Unit){
     Card(
@@ -63,8 +63,7 @@ fun ExerciseLayout(exercise: Exercise,
                     fontWeight = FontWeight.Bold,
                     color = AppColors.Black
                 )
-                val grabBodyPart = getExerciseByName(exercise.name)
-                Text("Body part: ${grabBodyPart.category}", color = AppColors.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Body part: ${ExerciseDatabase.getCategoryById(exercise.exerciseDefinitionId)}", color = AppColors.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text("Rest Time: '${exercise.restTime}'", color = AppColors.Gray , fontSize = 12.sp , fontWeight = FontWeight.Bold)
             }
             Icon(
@@ -73,7 +72,6 @@ fun ExerciseLayout(exercise: Exercise,
                 contentDescription = "Edit Exercise"
             )
         }
-        HRLine()
         Column(
             modifier = Modifier
                 .padding(6.dp)
@@ -88,7 +86,7 @@ fun ExerciseLayout(exercise: Exercise,
                 Text("WEIGHT(kg)", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
                 Text("REPS", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
             }
-            exercise.setExercise.forEach { set ->
+            exercise.sets.forEach { set ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -103,8 +101,8 @@ fun ExerciseLayout(exercise: Exercise,
                                 .weight(1f)
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center)
-                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weightInput.value , onValueChange = {newValue -> set.weightInput.value = newValue}, label = "Weight:")
-                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitionsInput.value, onValueChange = {newValue -> set.repetitionsInput.value = newValue}, label = "Repetitions:")
+                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weightInput , onValueChange = {newValue -> set.weightInput = newValue}, label = "Weight:")
+                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitionsInput, onValueChange = {newValue -> set.repetitionsInput = newValue}, label = "Repetitions:")
                         Icon(
                             modifier = Modifier.size(25.dp)
                                 .clickable{

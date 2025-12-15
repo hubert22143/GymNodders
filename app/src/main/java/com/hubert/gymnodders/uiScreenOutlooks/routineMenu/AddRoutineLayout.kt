@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,8 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.R
-import com.hubert.gymnodders.logic.ExercisesManager
 import com.hubert.gymnodders.logic.Template.Template
+import com.hubert.gymnodders.logic.Template.TemplateViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
@@ -47,8 +49,14 @@ fun AddRoutineLayout(
     addExercise: () -> Unit,
     onBackClick: () -> Unit,
     onSave: (Template) -> Unit,
-    templateExercises: Template
+    currentTemplate: Template,
+    viewModel: TemplateViewModel = TemplateViewModel()
     ) {
+    LaunchedEffect(currentTemplate) {
+        viewModel.initialize(currentTemplate)
+    }
+    val uiState = viewModel.uiState.collectAsState()
+
         Column(
         modifier = Modifier
             .fillMaxSize()
@@ -81,7 +89,7 @@ fun AddRoutineLayout(
             )
 
             Button(
-                onClick = { onSave(templateExercises) },
+                onClick = { onSave(currentTemplate) },
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = AppColors.Green,
@@ -103,8 +111,8 @@ fun AddRoutineLayout(
         BottomMenuLine()
             TextField(
             modifier = Modifier.fillMaxWidth(),
-            value = templateExercises.getName(),
-            onValueChange = { templateExercises.updateName(it) },
+            value = uiState.value.name,
+            onValueChange = { viewModel.updateName(it)},
             label = {Text("Enter your routine name", color = AppColors.DarkWhite , fontSize = 16.sp , fontWeight = FontWeight.Bold)},
             readOnly = false,
             textStyle = TextStyle(
@@ -151,9 +159,8 @@ fun AddRoutineLayout(
                     .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                templateExercises.returnWeekHandler().weekOfDays.forEach { day ->
-                    val isSelected = templateExercises.returnWeekHandler().selectedDays.contains(day)
-
+                uiState.value.daysActive.forEach { day ->
+                    val isSelected = uiState.value.daysActive.contains(day)
                     Text(
                         text = day,
                         fontSize = 14.sp,
@@ -164,7 +171,7 @@ fun AddRoutineLayout(
                                 if (isSelected) AppColors.lightGray
                                 else AppColors.GrayDark,
                             )
-                            .clickable { templateExercises.returnWeekHandler().toggleDay(day) }
+                            .clickable { viewModel.toggleDay(day) }
                             .padding(8.dp)
                     )
                 }
@@ -193,11 +200,9 @@ fun AddRoutineLayout(
                     .fillMaxWidth()
                     .padding(12.dp)
             ) {
-                items(templateExercises.getExercises(), key = {it.name}){exercise ->
+                items(uiState.value.exercises, key = {it.id}){ exercise ->
                     ExerciseLayout(exercise = exercise,
-                                   onAddSet = {
-                                       ExercisesManager.addSet(exercise)
-                                   },
+                                   onAddSet = { ExercisesManager.addSet(exercise) },
                                    onRemoveSet = {setNumber ->
                                        ExercisesManager.removeSet(exercise,setNumber)
                                    }

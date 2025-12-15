@@ -29,13 +29,13 @@ import com.hubert.gymnodders.ui.theme.AppColors
 
 
 @Composable
-fun PreviewNotificationMessage(templateName: Template, onDisappear: () -> Unit){
+fun PreviewNotificationMessage(templateName: String, onDisappear: () -> Unit){
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(5000)
         onDisappear()
     }
     NotificationMessage(
-        name = templateName.getName(),
+        name = templateName,
         onClose = {
             onDisappear()
         }

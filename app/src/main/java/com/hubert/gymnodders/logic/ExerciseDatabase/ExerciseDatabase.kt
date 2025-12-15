@@ -105,6 +105,11 @@ object ExerciseDatabase{
             )
         )
     )
+
+    fun getCategoryById(id: Int) : String{
+        val exercise = exercises.find { it.id == id }!!.category
+        return exercise
+    }
     fun getAllUniqueMuscles() : List<Muscle>{
         return exercises.flatMap { it.muscles }.distinctBy { it.name }
     }

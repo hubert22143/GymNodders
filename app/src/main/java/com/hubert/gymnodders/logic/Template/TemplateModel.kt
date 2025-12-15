@@ -1,5 +1,6 @@
 package com.hubert.gymnodders.logic.Template
 
+import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
 import com.hubert.gymnodders.logic.Workout.Workout
 import java.util.UUID
 

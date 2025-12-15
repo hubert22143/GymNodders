@@ -44,9 +44,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.WorkoutInstanceState
+import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.ui.theme.AppColors
-import com.hubert.gymnodders.ui.theme.LocalTemplateManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -54,7 +53,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun RoutineTemplateCard(template: Template,
                         onEditClick: () -> Unit){
-    val manager = LocalTemplateManager.current
     var expanded by remember { mutableStateOf(false) }
     var popupState by remember {mutableStateOf(false)}
 
@@ -83,7 +81,7 @@ fun RoutineTemplateCard(template: Template,
             Column(modifier = Modifier.weight(1f).padding(5.dp)) {
                 Text(
                     modifier = Modifier.padding(3.dp),
-                    text = "Template Name: ${template.getName()}",
+                    text = "Template Name: ${template.name}",
                     color = AppColors.DarkWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
@@ -91,14 +89,14 @@ fun RoutineTemplateCard(template: Template,
                 )
                 Text(
                     modifier = Modifier.padding(3.dp),
-                    text = "Workout Days: ${template.getWeekHandler()}",
+                    text = "Workout Days: ${template.daysActive}",
                     color = AppColors.DarkWhite,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     modifier = Modifier.padding(3.dp),
-                    text = "Number of exercises: ${template.getNumberOfexercises()}",
+                    text = "Number of exercises: ${template.exercises.count()}",
                     fontSize = 13.sp,
                     color = AppColors.DarkWhite,
                     fontWeight = FontWeight.Bold,
@@ -133,7 +131,7 @@ fun RoutineTemplateCard(template: Template,
         }
         if(expanded){
             Column(modifier = Modifier.fillMaxWidth().background(color = AppColors.menuDarker).padding(2.dp)) {
-            template.getExercises().forEach { exercise ->
+            template.exercises.map { exercise ->
                         Row(modifier = Modifier
                             .fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -157,7 +155,7 @@ fun RoutineTemplateCard(template: Template,
                             }
 
                             LazyColumn(modifier = Modifier.padding(5.dp).heightIn(max = 75.dp)) {
-                                items(exercise.setExercise) { item ->
+                                items(exercise.sets) { item ->
                                     Column {
                                         Text(
                                             text = "S: ${item.set}",
@@ -166,13 +164,13 @@ fun RoutineTemplateCard(template: Template,
                                             fontWeight = FontWeight.Bold,
                                         )
                                         Text(
-                                            text = "W: ${item.weightInput.value}",
+                                            text = "W: ${item.weightInput}",
                                             color = AppColors.DarkWhite,
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,
                                         )
                                         Text(
-                                            text = "R: ${item.repetitionsInput.value}",
+                                            text = "R: ${item.repetitionsInput}",
                                             color = AppColors.DarkWhite,
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,

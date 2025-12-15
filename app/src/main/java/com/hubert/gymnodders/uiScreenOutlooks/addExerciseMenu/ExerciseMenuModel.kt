@@ -4,7 +4,7 @@ import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
 import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
 import com.hubert.gymnodders.logic.Muscles.Muscle
 
-data class ExerciseMenuUiState(
+data class ExerciseMenuModel(
     val currentExercises: List<ExerciseDefinition> = ExerciseDatabase.getAllExercises(),
     val selectedCategory: String = "",
     val selectedMuscles: List<Muscle> = emptyList(),

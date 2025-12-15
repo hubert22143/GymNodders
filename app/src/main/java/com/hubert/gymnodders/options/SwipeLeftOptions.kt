@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.ui.theme.AppColors
-import com.hubert.gymnodders.ui.theme.rememberFrozenStatusBarHeight
 
 @Preview
 @Composable
@@ -30,12 +29,10 @@ fun MyOptions() {
         modifier = Modifier
             .fillMaxSize()
             .width(intrinsicSize = IntrinsicSize.Max)
-            .padding(top = rememberFrozenStatusBarHeight())
             .navigationBarsPadding()
             .background(color = AppColors.menuNoticeablyDarker),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        rememberFrozenStatusBarHeight()
         Text("Options...", color = AppColors.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
 
 

@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import java.util.UUID
 
 data class SetExercise(
-    val id: Int = 1,
+    val id: String = UUID.randomUUID().toString(),
     var set: Int = 1,
     var weightInput: String = "",
     var repetitionsInput: String = ""
