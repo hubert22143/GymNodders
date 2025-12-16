@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -41,11 +40,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,12 +55,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
+import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
+import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
-import com.hubert.gymnodders.logic.Template.TemplateViewModel
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
@@ -70,44 +67,43 @@ import com.hubert.gymnodders.ui.theme.AppColors
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun StartRoutine(viewModel: TemplateViewModel){
-
-
+fun StartRoutine(currentTemplate: RoutineViewModel){
+    val currentRoutine by currentTemplate.uiState.collectAsState()
+    val totalNumberOfExercises = currentRoutine.template.exercises.size
     var currentIndex = remember { mutableIntStateOf(0) }
-    var currentExercise = remember { mutableStateOf(currentTemplate.getExercises()[0]) }
+    var currentExercise = currentRoutine.template.exercises[0]
 
-    var pagerState = rememberPagerState(pageCount = {currentTemplate.getNumberOfexercises()})
-
-    LaunchedEffect(pagerState.currentPage){
-    currentIndex.intValue = pagerState.currentPage
-    currentExercise.value = currentTemplate.getExercises()[pagerState.currentPage]
-    }
-
+    var pagerState = rememberPagerState(initialPage = currentIndex.intValue, pageCount = {totalNumberOfExercises})
 
         Scaffold(
             containerColor = AppColors.globalLightBlue,
             contentColor = AppColors.White,
             modifier = Modifier.fillMaxSize(),
             topBar = {
-                topBarContent(currentTemplate = {},
+                topBarContent(currentTemplate = currentRoutine.template,
                     onDeleteWorkout = {},
                     onSaveWorkout = {})
             },
             bottomBar = {
                 bottomBarContent(
-                    template = {},
+                    template = currentRoutine.template,
                     onBottomBarDotClick = {
-                        currentIndex.intValue = it;
-                        currentExercise = {}
+                        currentIndex.intValue = it
                     },currentIndex
                 )
             })
         { innerPadding ->
             HorizontalPager(state = pagerState) { pageIndex ->
-                mainContent(modifier = Modifier.padding(innerPadding),currentExercise)
+                mainContent(modifier = Modifier.padding(innerPadding),
+                            currentExercise,
+                            onRepetitionsChange = {newRepetitions,SetExercise -> currentTemplate.updateReps(currentExercise,newRepetitions,SetExercise)},
+                            onWeightChange = {newWeight,Set -> currentTemplate.updateWeight(currentExercise,newWeight,Set)},
+                            onRemoveSet = {currentTemplate.removeSet(currentExercise,currentExercise.sets.last())},
+                            onAddSet = {currentTemplate.addSet(currentExercise)}
+                )
+            }
             }
 
-        }
 }
 @Composable
 fun topBarContent(currentTemplate: Template,onDeleteWorkout: () -> Unit,onSaveWorkout: () -> Unit){
@@ -172,10 +168,10 @@ fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,curr
     }
 }
 @Composable
-fun mainContent(modifier: Modifier, exercise: Workout){
+fun mainContent(modifier: Modifier, exercise: Workout, onWeightChange: (String, SetExercise) -> Unit, onRepetitionsChange: (String, SetExercise) -> Unit,onAddSet: () -> Unit,onRemoveSet: () -> Unit){
     Column(modifier = modifier.fillMaxSize()) {
         displayRoutineData(exercise)
-        displayExerciseData(exercise)
+        displayExerciseData(exercise, onWeightChange = onWeightChange, onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet)
     }
 }
 @Composable
@@ -201,11 +197,11 @@ fun displayRoutineData(currentExercise: Workout){
     }
 }
 @Composable
-fun displayExerciseData(currentExercise: Workout){
+fun displayExerciseData(currentExercise: Workout, onWeightChange: (String, SetExercise) -> Unit, onRepetitionsChange: (String, SetExercise) -> Unit,onAddSet: () -> Unit,onRemoveSet: () -> Unit){
     Column(modifier = Modifier.fillMaxWidth().padding(20.dp)){
         displayCurrentExerciseInfo(currentExercise)
         Spacer(modifier = Modifier.height(30.dp))
-        displayCurrentExerciseSets(currentExercise)
+        displayCurrentExerciseSets(currentExercise, onWeightChange = onWeightChange , onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet)
     }
 }
 @Composable
@@ -230,7 +226,7 @@ fun displayCurrentExerciseInfo(currentExercise: Workout){
     }
 }
 @Composable
-fun displayCurrentExerciseSets(currentExercise: Workout){
+fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String, SetExercise) -> Unit, onRepetitionsChange: (String, SetExercise) -> Unit,onRemoveSet: () -> Unit,onAddSet: () -> Unit){
         Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 "SET",
@@ -260,27 +256,27 @@ fun displayCurrentExerciseSets(currentExercise: Workout){
     LazyColumn(modifier = Modifier.fillMaxWidth().height(300.dp)) {
         itemsIndexed(currentExercise.sets,key = {_,item -> item.id}){index,item ->
             Row(
-                modifier = Modifier.fillMaxWidth().background(if(item.weightInput=="") AppColors.globalLightBlue else AppColors.menuDarker),
+                modifier = Modifier.fillMaxWidth().background(if(item.weight=="") AppColors.globalLightBlue else AppColors.menuDarker),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     IconButton(onClick = {}) {
-                        Text(text = "${item.}",fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "${index + 1}",fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 previousInput("...", {}, modifier = Modifier.weight(1f))
                 weightInput(
-                    item.weightInput,
-                    {item.changeWeight(it)},
+                    item.weight,
+                    onValueChange = {newWeight -> onWeightChange(newWeight,item)},
                     modifier = Modifier.weight(1f)
                 )
-                repetitionsInput(item.repetitionsInput.value, {item.changeRepetitions(it)}, modifier = Modifier.weight(1f))
+                repetitionsInput(item.repetitions, onValueChange = { newRepetitons -> onRepetitionsChange(newRepetitons,item)}, modifier = Modifier.weight(1f))
             }
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        displayCurrentExerciseOptions(currentExercise, modifier = Modifier.align(Alignment.BottomCenter))
+        displayCurrentExerciseOptions(onRemoveSet = onRemoveSet, onAddSet = onAddSet, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 @Composable
@@ -330,14 +326,14 @@ fun repetitionsInput(value: String,onValueChange: (String) -> Unit,modifier: Mod
     onValueChange = onValueChange,
 )
 @Composable
-fun displayCurrentExerciseOptions(currentExercise: MutableState<Exercise>,modifier: Modifier){
+fun displayCurrentExerciseOptions(onRemoveSet: () -> Unit,onAddSet: () -> Unit,modifier: Modifier){
     Row(modifier = modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceAround){
         Button(shape = RectangleShape, colors = ButtonColors(
             containerColor = AppColors.Red,
             contentColor = AppColors.White,
             disabledContentColor = AppColors.White,
             disabledContainerColor = AppColors.Red),
-            modifier = Modifier.weight(1f),onClick = { ExercisesManager.removeExerciseSet(currentExercise)}) {
+            modifier = Modifier.weight(1f),onClick = onRemoveSet) {
             Text("Remove set", fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
         Spacer(Modifier.width(20.dp))
@@ -346,7 +342,7 @@ fun displayCurrentExerciseOptions(currentExercise: MutableState<Exercise>,modifi
             contentColor = AppColors.White,
             disabledContentColor = AppColors.White,
             disabledContainerColor = AppColors.Red),modifier = Modifier.weight(1f),
-            onClick = { ExercisesManager.addExerciseSet(exercise = currentExercise)}) {
+            onClick = onAddSet) {
             Text("Add Set", fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
 

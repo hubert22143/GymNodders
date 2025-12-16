@@ -1,7 +1,6 @@
-package com.hubert.gymnodders.logic
+package com.hubert.gymnodders.logic.DTO
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList

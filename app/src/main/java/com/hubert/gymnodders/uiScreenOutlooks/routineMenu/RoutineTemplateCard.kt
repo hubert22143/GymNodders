@@ -166,13 +166,13 @@ fun RoutineTemplateCard(viewModel: TemplateManagerViewModel,
                                             fontWeight = FontWeight.Bold,
                                         )
                                         Text(
-                                            text = "W: ${item.weightInput}",
+                                            text = "W: ${item.weight}",
                                             color = AppColors.DarkWhite,
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,
                                         )
                                         Text(
-                                            text = "R: ${item.repetitionsInput}",
+                                            text = "R: ${item.repetitions}",
                                             color = AppColors.DarkWhite,
                                             fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold,

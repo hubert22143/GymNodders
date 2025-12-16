@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.R
+import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
@@ -44,9 +45,11 @@ object RoutineScreen{
     const val START_ROUTINE = "START ROUTINE"
 }
 @Composable
-fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()){
+fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel(),
+                routineModel: RoutineViewModel = RoutineViewModel()){
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
     val uiState by viewModel.uiState.collectAsState()
+
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(
                 viewModel = viewModel,
@@ -55,7 +58,7 @@ fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()
                     viewModel.currentlyEditingTemplate(template)
                     routineScreen = RoutineScreen.ADD
                 },
-                onStartRoutine = {})
+                onStartRoutine = {routineModel.initializeCurrentWorkout(it)})
             RoutineScreen.ADD -> AddRoutineLayout(
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
@@ -63,7 +66,7 @@ fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()
                 currentTemplate = uiState.currentEditedTemplate
             )
             RoutineScreen.SELECT -> ExercisesScreenHandler()
-            RoutineScreen.START_ROUTINE -> StartRoutine()
+            RoutineScreen.START_ROUTINE -> StartRoutine(routineModel)
         }
     }
 

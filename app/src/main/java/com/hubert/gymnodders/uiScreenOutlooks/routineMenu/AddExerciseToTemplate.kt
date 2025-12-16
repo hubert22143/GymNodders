@@ -103,8 +103,8 @@ fun ExerciseLayout(viewModel: TemplateViewModel,
                                 .weight(1f)
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center)
-                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weightInput , onValueChange ={viewModel.updateWeight(exercise,it,set)}, label = "Weight:")
-                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitionsInput, onValueChange = { viewModel.updateRepetitions(exercise,it,set) }, label = "Repetitions:")
+                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weight , onValueChange ={viewModel.updateWeight(exercise,it,set)}, label = "Weight:")
+                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitions, onValueChange = { viewModel.updateRepetitions(exercise,it,set) }, label = "Repetitions:")
                         Icon(
                             modifier = Modifier
                                 .size(25.dp)
