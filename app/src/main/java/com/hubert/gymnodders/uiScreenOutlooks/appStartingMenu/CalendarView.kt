@@ -36,7 +36,8 @@ fun PreviewMyLayout(){
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun WeekLayout(viewModel: CalendarViewModel = CalendarViewModel()) {
+fun WeekLayout(
+               viewModel: CalendarViewModel = CalendarViewModel()) {
     val state by viewModel.calendarState.collectAsState()
     Column(
         modifier = Modifier.fillMaxWidth().background(AppColors.globalLightBlue),

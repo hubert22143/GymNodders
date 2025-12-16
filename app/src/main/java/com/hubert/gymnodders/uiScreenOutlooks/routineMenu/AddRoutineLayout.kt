@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +44,7 @@ import com.hubert.gymnodders.ui.theme.AppColors
 
 @Composable
 fun AddRoutineLayout(
+    modifier: Modifier,
     addExercise: () -> Unit,
     onBackClick: () -> Unit,
     onSave: (Template) -> Unit,
@@ -57,18 +56,9 @@ fun AddRoutineLayout(
     }
     val uiState = viewModel.uiState.collectAsState()
 
-        Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.globalLightBlue)
-            .navigationBarsPadding()
-            .statusBarsPadding()
-    ) {
-
+        Column(modifier.fillMaxSize().background(AppColors.globalLightBlue)) {
         Row(
-            modifier = Modifier
-                .padding(12.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.padding(12.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

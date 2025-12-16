@@ -1,5 +1,7 @@
 package com.hubert.gymnodders.uiScreenOutlooks
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,23 +29,23 @@ import com.hubert.gymnodders.uiScreenOutlooks.historyMenu.HistoryMenuInitializer
 import com.hubert.gymnodders.uiScreenOutlooks.routineMenu.RoutineMenu
 
 
-
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel()){
     val uiState = viewModel.uiState.collectAsState()
 
     Scaffold(bottomBar = {
-        BottomMenuLayout(NavigationType.HOME,
+        BottomMenuLayout(uiState.value.selectedType,
             {viewModel.updateCurrentInstance(it)}
         )
     }
     ) {
         innerPadding ->
         when(uiState.value.selectedType){
-            NavigationType.HOME -> MenuLayout()
-            NavigationType.HISTORY -> HistoryMenuInitializer()
-            NavigationType.WORKOUTS -> ExerciseMenuInitial()
-            NavigationType.ROUTINE -> RoutineMenu()
+            NavigationType.HOME -> MenuLayout(modifier = Modifier.background(color = AppColors.homeTopMenu).padding(innerPadding))
+            NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
+            NavigationType.WORKOUTS -> ExerciseMenuInitial(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
+            NavigationType.ROUTINE -> RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
         }
     }
 }

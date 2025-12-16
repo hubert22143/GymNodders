@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,13 +43,13 @@ object RoutineScreen{
     const val START_ROUTINE = "START ROUTINE"
 }
 @Composable
-fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel(),
-                routineModel: RoutineViewModel = RoutineViewModel()){
+fun RoutineMenu(modifier: Modifier, viewModel: TemplateManagerViewModel = TemplateManagerViewModel(), routineModel: RoutineViewModel = RoutineViewModel()){
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
     val uiState by viewModel.uiState.collectAsState()
 
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(
+                modifier,
                 viewModel = viewModel,
                 onAddRoutine = {routineScreen = RoutineScreen.ADD},
                 onEditClick = { template ->
@@ -60,12 +58,13 @@ fun RoutineMenu(viewModel: TemplateManagerViewModel = TemplateManagerViewModel()
                 },
                 onStartRoutine = {routineModel.initializeCurrentWorkout(it)})
             RoutineScreen.ADD -> AddRoutineLayout(
+                modifier,
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
                 onSave = { viewModel.currentlySavedTemplate(it) },
                 currentTemplate = uiState.currentEditedTemplate
             )
-            RoutineScreen.SELECT -> ExercisesScreenHandler()
+            RoutineScreen.SELECT -> ExercisesScreenHandler(modifier)
             RoutineScreen.START_ROUTINE -> StartRoutine(routineModel)
         }
     }
@@ -75,18 +74,17 @@ enum class TemplateNav{
     CUSTOM_TEMPLATES
 }
 @Composable
-fun RoutineMenuInitializer(viewModel: TemplateManagerViewModel,
+fun RoutineMenuInitializer(modifier: Modifier,
+                           viewModel: TemplateManagerViewModel,
                            onAddRoutine: () -> Unit,
                            onEditClick: (Template) -> Unit,
                            onStartRoutine: (Template) -> Unit){
     var currentTemplateNavigation by remember { mutableStateOf(TemplateNav.MY_TEMPLATES)}
     val uiState by viewModel.uiState.collectAsState()
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
-                .navigationBarsPadding()
                 .padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
