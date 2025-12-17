@@ -24,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,10 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.R
-import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.Template.TemplateEditor
-import com.hubert.gymnodders.logic.Template.TemplateViewModel
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 
@@ -53,8 +50,7 @@ fun AddRoutineLayout(
     onSave: (Template) -> Unit,
     viewModel : TemplateManagerViewModel
     ) {
-    val uiState = viewModel.draftTemplateInstance.collectAsState()
-
+    val uiState = viewModel.uiState.collectAsState()
         Column(modifier.fillMaxSize().background(AppColors.globalLightBlue)) {
         Row(
             modifier = Modifier.padding(12.dp).fillMaxWidth(),
@@ -78,7 +74,7 @@ fun AddRoutineLayout(
             )
 
             Button(
-                onClick = { onSave(uiState.value) },
+                onClick = { onSave(uiState.value.activeDraft) },
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = AppColors.Green,
@@ -100,8 +96,8 @@ fun AddRoutineLayout(
         BottomMenuLine()
             TextField(
             modifier = Modifier.fillMaxWidth(),
-            value = uiState.value.name,
-            onValueChange = { TemplateEditor.updateName(uiState.value,it)},
+            value = uiState.value.activeDraft.name,
+            onValueChange = { viewModel.updateTemplateName(it)},
             label = {Text("Enter your routine name", color = AppColors.DarkWhite , fontSize = 16.sp , fontWeight = FontWeight.Bold)},
             readOnly = false,
             textStyle = TextStyle(
@@ -124,8 +120,7 @@ fun AddRoutineLayout(
                 .fillMaxWidth()
         ) {
             Row(modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center){
+                verticalAlignment = Alignment.CenterVertically){
                 Icon(
                     imageVector = Icons.Default.AccessTime,
                     contentDescription = "Routine days active",
@@ -148,8 +143,8 @@ fun AddRoutineLayout(
                     .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                viewModel.returnFullWeek().forEach { day ->
-                    val isSelected = uiState.value.daysActive.contains(day)
+                TemplateEditor.FULL_DAYS_OF_WEEK.forEach { day ->
+                    val isSelected = uiState.value.activeDraft.daysActive.contains(day)
                     Text(
                         text = day,
                         fontSize = 14.sp,
@@ -160,7 +155,7 @@ fun AddRoutineLayout(
                                 if (isSelected) AppColors.lightGray
                                 else AppColors.GrayDark,
                             )
-                            .clickable { TemplateEditor.updateActiveDay(uiState.value,day) }
+                            .clickable { viewModel.updateDaysActive(day)}
                             .padding(8.dp)
                     )
                 }
@@ -189,16 +184,15 @@ fun AddRoutineLayout(
                     .fillMaxWidth()
                     .padding(12.dp)
             ) {
-                items(uiState.value.exercises, key = {it.id}){ exercise ->
+                items(uiState.value.activeDraft.exercises, key = {it.id}){ exercise ->
                     ExerciseLayout(exercise = exercise,
-                        onUpdateWeight = {newValue,setExercise -> TemplateEditor.updateWeight(uiState.value,exercise,newValue,setExercise)},
-                        onUpdateRepetitions = {newValue,setExercise -> TemplateEditor.updateRepetitions(uiState.value,exercise,newValue,setExercise)},
-                        onRemoveSet = {TemplateEditor.removeSet(uiState.value, exercise,it)},
-                        onAddSet = { TemplateEditor.addSet(uiState.value,it)})
+                        onUpdateWeight = {newValue,setExercise -> viewModel.updateWeight(exercise,newValue,setExercise)},
+                        onUpdateRepetitions = {newValue,setExercise -> viewModel.updateRepetitions(exercise,newValue,setExercise)},
+                        onRemoveSet = {viewModel.removeSet(exercise,it)},
+                        onAddSet = { viewModel.addSet(exercise)})
                 }
             }
         }
-
         Surface(
             modifier = Modifier
                 .align(Alignment.End)

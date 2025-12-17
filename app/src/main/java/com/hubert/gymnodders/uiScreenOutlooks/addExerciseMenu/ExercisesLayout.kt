@@ -59,21 +59,17 @@ import com.hubert.gymnodders.ui.theme.AppColors
 
 @Composable
 fun ExerciseMenuInitial(modifier: Modifier){
-    ExercisesScreenHandler(modifier, functionalityAdherence = FunctionalityAdherence.WORKOUTS)
+    ExercisesScreenHandler(modifier, onExerciseRowClick = {
+        //todozrobienia
+    })
 }
 enum class ExerciseScreen{
     EXERCISE,
     CATEGORY,
     MUSCLES
 }
-enum class FunctionalityAdherence{
-    WORKOUTS,
-    ROUTINE
-}
-
-
 @Composable
-fun ExercisesScreenHandler(modifier: Modifier,viewModel: ExerciseMenuViewModel = viewModel(),functionalityAdherence: FunctionalityAdherence){
+fun ExercisesScreenHandler(modifier: Modifier,viewModel: ExerciseMenuViewModel = viewModel(),onExerciseRowClick: (ExerciseDefinition) -> Unit){
     var exerciseScreen by remember { mutableStateOf(ExerciseScreen.EXERCISE)}
     val uiState by viewModel.uiState.collectAsState()
     when(exerciseScreen){
@@ -89,13 +85,7 @@ fun ExercisesScreenHandler(modifier: Modifier,viewModel: ExerciseMenuViewModel =
                 updateFavoriteState = {viewModel.onToggleExerciseFavorites(it)},
                 onStarClick = {viewModel.onToggleFavorites()},
                 onTextChange = {viewModel.onChangeSearchText(it)},
-                onExerciseClick = {
-                    if(functionalityAdherence == FunctionalityAdherence.WORKOUTS){
-                       //yet to be implemented
-                    }else{
-
-                    }
-                }
+                onExerciseClick = {onExerciseRowClick(it)}
             )
         }
         ExerciseScreen.CATEGORY -> {
@@ -143,7 +133,6 @@ fun ExercisesLayout(modifier: Modifier,
                 onMusclesClick = {onMusclesClick()},
                 onMuscleChange = {muscleChange()})
             ShowEveryExercise(viewModel, updateFavoriteState = updateFavoriteState, onExerciseClick = onExerciseClick)
-
         }
     }
 }
@@ -390,7 +379,7 @@ fun SelectMuscles(menuModel: ExerciseMenuModel,
                 fontWeight = FontWeight.Bold,
                 color = AppColors.White
             )
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            Box(modifier = Modifier.weight(1f).padding(10.dp), contentAlignment = Alignment.CenterEnd) {
                 Button(
                     onClick = onApplyButton,
                     shape = RectangleShape,
@@ -406,7 +395,9 @@ fun SelectMuscles(menuModel: ExerciseMenuModel,
                 }
             }
         }
-        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f).padding(10.dp)) {
+        LazyColumn(modifier = Modifier.fillMaxWidth()
+            .weight(1f)
+            .padding(10.dp, bottom = 100.dp)) {
             items(menuModel.everyMuscle, key = { it.id }) { item ->
                 val isSelected = menuModel.selectedMuscles.contains(item)
                 MusclesCard(
@@ -453,7 +444,7 @@ fun MusclesCard(
                 colors = CardDefaults.cardColors(containerColor = AppColors.globalLightBlue.copy(alpha = 0.1f))
             ) {
                 Icon(
-                    modifier = Modifier.size(50.dp).padding(10.dp),
+                    modifier = Modifier.size(50.dp),
                     imageVector = Icons.Default.Image,
                     contentDescription = "Category Icon",
                     tint = AppColors.White

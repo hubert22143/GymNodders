@@ -28,13 +28,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hubert.gymnodders.R
 import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExercisesScreenHandler
-import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.FunctionalityAdherence
 
 
 object RoutineScreen{
@@ -44,10 +44,8 @@ object RoutineScreen{
     const val START_ROUTINE = "START ROUTINE"
 }
 @Composable
-fun RoutineMenu(modifier: Modifier, viewModel: TemplateManagerViewModel = TemplateManagerViewModel(), routineModel: RoutineViewModel = RoutineViewModel()){
+fun RoutineMenu(modifier: Modifier, viewModel: TemplateManagerViewModel = viewModel(), routineModel: RoutineViewModel = RoutineViewModel()){
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
-    val uiState by viewModel.uiState.collectAsState()
-
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(
                 modifier,
@@ -64,16 +62,18 @@ fun RoutineMenu(modifier: Modifier, viewModel: TemplateManagerViewModel = Templa
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
                 onSave = {
-
-                },
+                    viewModel.addTemplate(it)
+                    viewModel.clearDraftTemplate()
+                    routineScreen = RoutineScreen.MAIN},
                 viewModel = viewModel
             )
             RoutineScreen.SELECT -> {
-                ExercisesScreenHandler(
-                    modifier,
-                    functionalityAdherence = FunctionalityAdherence.ROUTINE
+                ExercisesScreenHandler(modifier,
+                    onExerciseRowClick ={
+                        viewModel.addExercise(it)
+                        routineScreen = RoutineScreen.ADD
+                    }
                 )
-                routineScreen = RoutineScreen.ADD
             }
             RoutineScreen.START_ROUTINE -> StartRoutine(routineModel)
         }

@@ -76,7 +76,6 @@ class ExerciseMenuViewModel : ViewModel() {
         if(_uiState.value.selectedCategory != "")filteredDatabase = filteredDatabase.filter { it.category == _uiState.value.selectedCategory }
         if(_uiState.value.selectedMuscles.isNotEmpty())filteredDatabase = filteredDatabase.filter { it.muscles.any{it in _uiState.value.selectedMuscles} }
         if(_uiState.value.isFavoritesOnly)filteredDatabase = filteredDatabase.filter { it.isMarked }
-
         _uiState.update { it.copy(currentExercises = filteredDatabase) }
     }
 }

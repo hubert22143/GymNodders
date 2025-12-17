@@ -1,10 +1,22 @@
 package com.hubert.gymnodders.logic.Template
 
+import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
 import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Workout.Workout
 
 object TemplateEditor {
+    val FULL_DAYS_OF_WEEK = listOf("MON","TUE","WED","THUR","FRI","SAT","SUN")
 
+
+
+    fun addExercise(template: Template,exercise: ExerciseDefinition) : Template{
+        val convertToWorkout = Workout(
+            exerciseDefinitionId = exercise.id,
+            name = exercise.name
+        )
+        val modifiedTemplateList = template.exercises.plus(convertToWorkout)
+        return template.copy(exercises = modifiedTemplateList)
+    }
     fun updateActiveDay(template: Template, newDay: String) : Template {
         val updatedDaysActive =
             if(newDay in template.daysActive){
@@ -35,7 +47,6 @@ object TemplateEditor {
         }
         return template.copy(exercises = updatedExercises)
     }
-
     fun updateRepetitions(template: Template, exercise: Workout, newRepetitions: String, setExercise: SetExercise): Template {
         val updatedExercises = template.exercises.map { currentExercise ->
             if (currentExercise.id == exercise.id) {
@@ -54,7 +65,6 @@ object TemplateEditor {
         }
         return template.copy(exercises = updatedExercises)
     }
-
     fun addSet(template: Template, exercise: Workout): Template {
         val updatedExercises = template.exercises.map { currentExercise ->
             if (currentExercise.id == exercise.id) {
@@ -66,7 +76,6 @@ object TemplateEditor {
         }
         return template.copy(exercises = updatedExercises)
     }
-
     fun removeSet(template: Template, exercise: Workout, setExercise: SetExercise): Template {
         val updatedExercises = template.exercises.map { currentExercise ->
             if (currentExercise.id == exercise.id) {

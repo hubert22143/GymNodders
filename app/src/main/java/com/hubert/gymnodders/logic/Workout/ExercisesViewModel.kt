@@ -9,7 +9,6 @@ class WorkoutManager : ViewModel(){
     private val _uiState = MutableStateFlow<List<Workout>>(emptyList())
     val uiState = _uiState.asStateFlow()
 
-
     fun addWorkout(workout: Workout){
         _uiState.value += workout
     }

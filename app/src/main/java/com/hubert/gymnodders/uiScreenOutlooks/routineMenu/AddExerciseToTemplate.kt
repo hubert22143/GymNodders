@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
 import com.hubert.gymnodders.logic.SetExercise.SetExercise
-import com.hubert.gymnodders.logic.Template.TemplateViewModel
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
@@ -69,7 +68,7 @@ fun ExerciseLayout(exercise: Workout,
                     color = AppColors.Black
                 )
                 Text("Body part: ${ExerciseDatabase.getCategoryById(exercise.exerciseDefinitionId)}", color = AppColors.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("Rest Time: '${exercise.restTime}'", color = AppColors.Gray , fontSize = 12.sp , fontWeight = FontWeight.Bold)
+                Text("Rest Time: ${exercise.restTime}", color = AppColors.Gray , fontSize = 12.sp , fontWeight = FontWeight.Bold)
             }
             Icon(
                 modifier = Modifier.size(25.dp),
@@ -102,16 +101,15 @@ fun ExerciseLayout(exercise: Workout,
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "${index}", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold,
+                        Text(text = "${index + 1}", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center)
-                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weight , onValueChange = {onUpdateWeight(it,set)}, label = "Weight:")
-                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitions, onValueChange = { onUpdateRepetitions(it,set)}, label = "Repetitions:")
+                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weight , onValueChange = {onUpdateWeight(it,set)}, label = "WEIGHT")
+                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitions, onValueChange = { onUpdateRepetitions(it,set)}, label = "REPS")
                         Icon(
-                            modifier = Modifier
-                                .size(25.dp)
+                            modifier = Modifier.size(33.dp)
                                 .clickable {
                                     onRemoveSet(set)
                                 },
