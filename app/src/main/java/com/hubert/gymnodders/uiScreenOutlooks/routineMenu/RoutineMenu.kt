@@ -34,6 +34,7 @@ import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExercisesScreenHandler
+import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.FunctionalityAdherence
 
 
 object RoutineScreen{
@@ -51,7 +52,8 @@ fun RoutineMenu(modifier: Modifier, viewModel: TemplateManagerViewModel = Templa
             RoutineScreen.MAIN -> RoutineMenuInitializer(
                 modifier,
                 viewModel = viewModel,
-                onAddRoutine = {routineScreen = RoutineScreen.ADD},
+                onAddRoutine = {//
+                    routineScreen = RoutineScreen.ADD},
                 onEditClick = { template ->
                     viewModel.currentlyEditingTemplate(template)
                     routineScreen = RoutineScreen.ADD
@@ -61,10 +63,18 @@ fun RoutineMenu(modifier: Modifier, viewModel: TemplateManagerViewModel = Templa
                 modifier,
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
                 addExercise = { routineScreen = RoutineScreen.SELECT},
-                onSave = { viewModel.currentlySavedTemplate(it) },
-                currentTemplate = uiState.currentEditedTemplate
+                onSave = {
+
+                },
+                viewModel = viewModel
             )
-            RoutineScreen.SELECT -> ExercisesScreenHandler(modifier)
+            RoutineScreen.SELECT -> {
+                ExercisesScreenHandler(
+                    modifier,
+                    functionalityAdherence = FunctionalityAdherence.ROUTINE
+                )
+                routineScreen = RoutineScreen.ADD
+            }
             RoutineScreen.START_ROUTINE -> StartRoutine(routineModel)
         }
     }

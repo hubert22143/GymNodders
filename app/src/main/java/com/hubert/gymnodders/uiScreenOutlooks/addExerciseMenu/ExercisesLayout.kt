@@ -59,15 +59,21 @@ import com.hubert.gymnodders.ui.theme.AppColors
 
 @Composable
 fun ExerciseMenuInitial(modifier: Modifier){
-    ExercisesScreenHandler(modifier)
+    ExercisesScreenHandler(modifier, functionalityAdherence = FunctionalityAdherence.WORKOUTS)
 }
 enum class ExerciseScreen{
     EXERCISE,
     CATEGORY,
     MUSCLES
 }
+enum class FunctionalityAdherence{
+    WORKOUTS,
+    ROUTINE
+}
+
+
 @Composable
-fun ExercisesScreenHandler(modifier: Modifier,viewModel: ExerciseMenuViewModel = viewModel()){
+fun ExercisesScreenHandler(modifier: Modifier,viewModel: ExerciseMenuViewModel = viewModel(),functionalityAdherence: FunctionalityAdherence){
     var exerciseScreen by remember { mutableStateOf(ExerciseScreen.EXERCISE)}
     val uiState by viewModel.uiState.collectAsState()
     when(exerciseScreen){
@@ -82,7 +88,14 @@ fun ExercisesScreenHandler(modifier: Modifier,viewModel: ExerciseMenuViewModel =
                 muscleChange = {if(uiState.selectedMuscles.isEmpty())"MUSCLES" else "MUSCLES[${uiState.selectedMuscles.map { it.name }}]"},
                 updateFavoriteState = {viewModel.onToggleExerciseFavorites(it)},
                 onStarClick = {viewModel.onToggleFavorites()},
-                onTextChange = {viewModel.onChangeSearchText(it)}
+                onTextChange = {viewModel.onChangeSearchText(it)},
+                onExerciseClick = {
+                    if(functionalityAdherence == FunctionalityAdherence.WORKOUTS){
+                       //yet to be implemented
+                    }else{
+
+                    }
+                }
             )
         }
         ExerciseScreen.CATEGORY -> {
@@ -92,9 +105,8 @@ fun ExercisesScreenHandler(modifier: Modifier,viewModel: ExerciseMenuViewModel =
                            muscleCategories = (ExerciseDatabase.getAllCategories().toList()),
                            onRowClick = {exerciseScreen = ExerciseScreen.EXERCISE})
         }
-        ExerciseScreen.MUSCLES -> {
-            SelectMuscles(
-                onRowClick = {
+        ExerciseScreen.MUSCLES -> { SelectMuscles(
+                    onRowClick = {
                     if(uiState.selectedMuscles.contains(it)){
                      viewModel.onMuscleRemove(it)
                     }else {
@@ -118,7 +130,8 @@ fun ExercisesLayout(modifier: Modifier,
                     onMusclesClick: () -> Unit,
                     updateFavoriteState: (ExerciseDefinition) -> Unit,
                     onStarClick: () -> Unit,
-                    onTextChange: (String) -> Unit){
+                    onTextChange: (String) -> Unit,
+                    onExerciseClick: (ExerciseDefinition) -> Unit){
     Box(modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxWidth().padding(10.dp)){
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +142,7 @@ fun ExercisesLayout(modifier: Modifier,
                 onCategoryChange = {categoryChange()},
                 onMusclesClick = {onMusclesClick()},
                 onMuscleChange = {muscleChange()})
-            ShowEveryExercise(viewModel, updateFavoriteState = updateFavoriteState)
+            ShowEveryExercise(viewModel, updateFavoriteState = updateFavoriteState, onExerciseClick = onExerciseClick)
 
         }
     }
@@ -180,11 +193,11 @@ fun ShowStarExercises(viewModel: ExerciseMenuModel,onStarClick: () -> Unit){
 }
 
 @Composable
-fun ShowEveryExercise(viewModel: ExerciseMenuModel, updateFavoriteState: (ExerciseDefinition) -> Unit){
+fun ShowEveryExercise(viewModel: ExerciseMenuModel,updateFavoriteState: (ExerciseDefinition) -> Unit, onExerciseClick: (ExerciseDefinition) -> Unit){
     LazyColumn(modifier = Modifier.fillMaxSize()){
         items(viewModel.currentExercises, key = {it.id}){ exercise ->
             ExerciseCard(exercise, onStarClick = {updateFavoriteState(exercise)},
-                onExerciseClick = { }
+                onExerciseClick = { onExerciseClick(exercise) }
                 //cossiemawydarzyc
             )
             HorizontalDivider(thickness = 2.dp, color = AppColors.GrayDark)

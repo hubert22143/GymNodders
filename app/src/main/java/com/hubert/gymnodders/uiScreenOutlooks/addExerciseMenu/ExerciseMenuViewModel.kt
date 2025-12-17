@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class ExerciseMenuViewModel : ViewModel() {
+    private var allExercisesFromDb = ExerciseDatabase.getAllExercises()
     private val _uiState = MutableStateFlow(ExerciseMenuModel())
+
     val uiState = _uiState.asStateFlow()
 
     fun onMuscleAdd(newMuscle: Muscle){
@@ -57,27 +59,24 @@ class ExerciseMenuViewModel : ViewModel() {
         filterDatabase()
     }
     fun onToggleExerciseFavorites(currentExercise: ExerciseDefinition){
-        _uiState.update {
-            val newList = _uiState.value.currentExercises.map{
-                if(it.id == currentExercise.id){
-                    it.copy(isMarked = !currentExercise.isMarked)
-                }else{
-                    it
-                }
+        allExercisesFromDb = allExercisesFromDb.map {
+            if (it.id == currentExercise.id) {
+                it.copy(isMarked = !currentExercise.isMarked)
+            }else{
+                it
             }
-
-            it.copy(currentExercises = newList)
         }
+        filterDatabase()
     }
 
 
     private fun filterDatabase(){
-        var allExercises = ExerciseDatabase.getAllExercises()
-        if(_uiState.value.searchText != "") allExercises = allExercises.filter { it.name.contains(_uiState.value.searchText,ignoreCase = true) }
-        if(_uiState.value.selectedCategory != "")allExercises = allExercises.filter { it.category == _uiState.value.selectedCategory }
-        if(_uiState.value.selectedMuscles.isNotEmpty())allExercises = allExercises.filter { it.muscles.any{it in _uiState.value.selectedMuscles} }
-        if(_uiState.value.isFavoritesOnly)allExercises = allExercises.filter { it.isMarked }
+        var filteredDatabase = allExercisesFromDb
+        if(_uiState.value.searchText != "") filteredDatabase = filteredDatabase.filter { it.name.contains(_uiState.value.searchText,ignoreCase = true) }
+        if(_uiState.value.selectedCategory != "")filteredDatabase = filteredDatabase.filter { it.category == _uiState.value.selectedCategory }
+        if(_uiState.value.selectedMuscles.isNotEmpty())filteredDatabase = filteredDatabase.filter { it.muscles.any{it in _uiState.value.selectedMuscles} }
+        if(_uiState.value.isFavoritesOnly)filteredDatabase = filteredDatabase.filter { it.isMarked }
 
-        _uiState.update { it.copy(currentExercises = allExercises) }
+        _uiState.update { it.copy(currentExercises = filteredDatabase) }
     }
 }

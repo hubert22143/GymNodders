@@ -30,14 +30,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
+import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.TemplateViewModel
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
 @Composable
-fun ExerciseLayout(viewModel: TemplateViewModel,
-                   exercise: Workout){
+fun ExerciseLayout(exercise: Workout,
+                   onUpdateWeight: (String, SetExercise) -> Unit,
+                   onUpdateRepetitions: (String, SetExercise) -> Unit,
+                   onRemoveSet: (SetExercise) -> Unit,
+                   onAddSet: (Workout) -> Unit){
     Card(
         modifier = Modifier.padding(bottom = 6.dp),
         shape = RoundedCornerShape(6.dp),
@@ -103,13 +107,13 @@ fun ExerciseLayout(viewModel: TemplateViewModel,
                                 .weight(1f)
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center)
-                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weight , onValueChange ={viewModel.updateWeight(exercise,it,set)}, label = "Weight:")
-                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitions, onValueChange = { viewModel.updateRepetitions(exercise,it,set) }, label = "Repetitions:")
+                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weight , onValueChange = {onUpdateWeight(it,set)}, label = "Weight:")
+                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitions, onValueChange = { onUpdateRepetitions(it,set)}, label = "Repetitions:")
                         Icon(
                             modifier = Modifier
                                 .size(25.dp)
                                 .clickable {
-                                    viewModel.removeSet(exercise, set)
+                                    onRemoveSet(set)
                                 },
                             imageVector = Icons.Default.RestoreFromTrash,
                             contentDescription = "Remove Set"
@@ -123,7 +127,7 @@ fun ExerciseLayout(viewModel: TemplateViewModel,
                     containerColor = AppColors.globalLightBlue,
                     contentColor = AppColors.DarkWhite
                 ),
-                onClick = {viewModel.addSet(exercise)},
+                onClick = {onAddSet(exercise)},
             ){
                 Text("Add Set", color = AppColors.DarkWhite , fontSize = 12.sp , fontWeight = FontWeight.Bold)
             }

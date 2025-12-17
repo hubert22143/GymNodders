@@ -1,7 +1,7 @@
 package com.hubert.gymnodders.logic.Template
 
 import androidx.lifecycle.ViewModel
-import com.hubert.gymnodders.logic.ExerciseRepository.ExerciseRepository
+import com.hubert.gymnodders.logic.Template.TemplateEditor
 import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Workout.Workout
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,19 +19,17 @@ class TemplateViewModel : ViewModel() {
         }
     }
     fun updateWeight(exercise: Workout,newWeight: String,setExercise: SetExercise){
-        ExerciseRepository.updateWeight(_uiState.value,exercise,newWeight,setExercise)
+        TemplateEditor.updateWeight(_uiState.value,exercise,newWeight,setExercise)
     }
     fun updateRepetitions(exercise: Workout,newRepetitions: String,setExercise: SetExercise){
-        ExerciseRepository.updateRepetitions(_uiState.value,exercise,newRepetitions,setExercise)
+        TemplateEditor.updateRepetitions(_uiState.value,exercise,newRepetitions,setExercise)
     }
     fun removeSet(exercise: Workout,setExercise: SetExercise){
-        ExerciseRepository.removeSet(_uiState.value,exercise,setExercise)
+        TemplateEditor.removeSet(_uiState.value,exercise,setExercise)
     }
     fun addSet(exercise: Workout){
-        ExerciseRepository.addSet(_uiState.value,exercise)
+        TemplateEditor.addSet(_uiState.value,exercise)
     }
-
-
     fun toggleDay(day: String){
         _uiState.update {
             if(it.daysActive.contains(day)){

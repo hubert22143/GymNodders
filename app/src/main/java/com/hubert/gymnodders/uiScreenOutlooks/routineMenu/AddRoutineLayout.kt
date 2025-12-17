@@ -37,8 +37,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.R
+import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
+import com.hubert.gymnodders.logic.Template.TemplateEditor
 import com.hubert.gymnodders.logic.Template.TemplateViewModel
+import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
@@ -48,13 +51,9 @@ fun AddRoutineLayout(
     addExercise: () -> Unit,
     onBackClick: () -> Unit,
     onSave: (Template) -> Unit,
-    currentTemplate: Template,
-    viewModel: TemplateViewModel = TemplateViewModel()
+    viewModel : TemplateManagerViewModel
     ) {
-    LaunchedEffect(currentTemplate) {
-        viewModel.initialize(currentTemplate)
-    }
-    val uiState = viewModel.uiState.collectAsState()
+    val uiState = viewModel.draftTemplateInstance.collectAsState()
 
         Column(modifier.fillMaxSize().background(AppColors.globalLightBlue)) {
         Row(
@@ -79,7 +78,7 @@ fun AddRoutineLayout(
             )
 
             Button(
-                onClick = { onSave(currentTemplate) },
+                onClick = { onSave(uiState.value) },
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = AppColors.Green,
@@ -102,7 +101,7 @@ fun AddRoutineLayout(
             TextField(
             modifier = Modifier.fillMaxWidth(),
             value = uiState.value.name,
-            onValueChange = { viewModel.updateName(it)},
+            onValueChange = { TemplateEditor.updateName(uiState.value,it)},
             label = {Text("Enter your routine name", color = AppColors.DarkWhite , fontSize = 16.sp , fontWeight = FontWeight.Bold)},
             readOnly = false,
             textStyle = TextStyle(
@@ -149,7 +148,7 @@ fun AddRoutineLayout(
                     .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                uiState.value.daysActive.forEach { day ->
+                viewModel.returnFullWeek().forEach { day ->
                     val isSelected = uiState.value.daysActive.contains(day)
                     Text(
                         text = day,
@@ -161,7 +160,7 @@ fun AddRoutineLayout(
                                 if (isSelected) AppColors.lightGray
                                 else AppColors.GrayDark,
                             )
-                            .clickable { viewModel.toggleDay(day) }
+                            .clickable { TemplateEditor.updateActiveDay(uiState.value,day) }
                             .padding(8.dp)
                     )
                 }
@@ -191,7 +190,11 @@ fun AddRoutineLayout(
                     .padding(12.dp)
             ) {
                 items(uiState.value.exercises, key = {it.id}){ exercise ->
-                    ExerciseLayout(exercise = exercise, viewModel = viewModel)
+                    ExerciseLayout(exercise = exercise,
+                        onUpdateWeight = {newValue,setExercise -> TemplateEditor.updateWeight(uiState.value,exercise,newValue,setExercise)},
+                        onUpdateRepetitions = {newValue,setExercise -> TemplateEditor.updateRepetitions(uiState.value,exercise,newValue,setExercise)},
+                        onRemoveSet = {TemplateEditor.removeSet(uiState.value, exercise,it)},
+                        onAddSet = { TemplateEditor.addSet(uiState.value,it)})
                 }
             }
         }

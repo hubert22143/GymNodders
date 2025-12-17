@@ -10,6 +10,8 @@ import java.util.UUID
 
 class TemplateManagerViewModel : ViewModel(){
     private val _uiState = MutableStateFlow(TemplateManagerModel())
+    private val _draftTemplateInstance = MutableStateFlow(Template())
+    val draftTemplateInstance = _draftTemplateInstance.asStateFlow()
     val uiState = _uiState.asStateFlow()
 
     fun currentlySavedTemplate(currentlySavedTemplate: Template){
@@ -47,5 +49,8 @@ class TemplateManagerViewModel : ViewModel(){
     }
     fun removeTemplate(template: Template){
         _uiState.update { it.copy(templates = it.templates - template) }
+    }
+    fun returnFullWeek() : List<String>{
+        return listOf("MON","TUE","WED","THUR","FRI","SAT","SUN")
     }
 }
