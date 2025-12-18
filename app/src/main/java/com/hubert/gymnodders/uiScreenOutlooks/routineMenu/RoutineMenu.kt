@@ -24,15 +24,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hubert.gymnodders.R
+import com.hubert.gymnodders.logic.DTO.TemplateStorage
 import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
+import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModelFactory
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExercisesScreenHandler
 
@@ -44,7 +49,13 @@ object RoutineScreen{
     const val START_ROUTINE = "START ROUTINE"
 }
 @Composable
-fun RoutineMenu(modifier: Modifier, viewModel: TemplateManagerViewModel = viewModel(), routineModel: RoutineViewModel = RoutineViewModel()){
+fun RoutineMenu(modifier: Modifier,routineModel: RoutineViewModel = RoutineViewModel()){
+    val context = LocalContext.current
+    val viewModel: TemplateManagerViewModel = viewModel(
+        factory = TemplateManagerViewModelFactory(
+            TemplateStorage(context)
+        )
+    )
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(

@@ -1,7 +1,10 @@
 package com.hubert.gymnodders.logic.TemplateManager
 
 import TemplateManagerModel
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import com.hubert.gymnodders.logic.DTO.TemplateError
+import com.hubert.gymnodders.logic.DTO.TemplateStorage
 import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
 import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
@@ -12,10 +15,30 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.UUID
 
-class TemplateManagerViewModel : ViewModel(){
+class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel(){
     private val _uiState = MutableStateFlow(TemplateManagerModel())
     val uiState = _uiState.asStateFlow()
 
+    init {
+        loadTemplates()
+    }
+    fun loadTemplates(){
+        try{
+            val loaded = storage.loadTemplates()
+            _uiState.update { it.copy(templates = loaded) }
+            Log.d("Correctly loaded the templates...","...")
+        }catch (e: Exception){
+            TemplateError("Failed to load the template in Manager ${e.message}")
+        }
+    }
+    fun saveTemplates(){
+        try {
+            storage.saveTemplates(_uiState.value.templates)
+            Log.d("Correctly saved the templates","...")
+        }catch (e: Exception){
+            TemplateError("Failed to Save the templates in Manager ${e.message}")
+        }
+    }
 
     fun clearDraftTemplate(){
         _uiState.update {
@@ -65,18 +88,6 @@ class TemplateManagerViewModel : ViewModel(){
             it.copy(activeDraft = updatedActiveDaysTemplate)
         }
     }
-    fun currentlySavedTemplate(currentlySavedTemplate: Template){
-        _uiState.update {
-            val newList = it.templates.map { template ->
-                if (template.id == currentlySavedTemplate.id) {
-                    currentlySavedTemplate
-                }else{
-                    template
-                }
-            }
-            it.copy(templates = newList)
-        }
-    }
     fun currentlyEditingTemplate(template: Template){
         _uiState.update { it.copy(
             activeDraft = template,
@@ -95,6 +106,7 @@ class TemplateManagerViewModel : ViewModel(){
             }
             it.copy(templates = copyTemplate)
         }
+        saveTemplates()
     }
     fun addTemplate(template: Template){
         _uiState.update {
@@ -111,8 +123,10 @@ class TemplateManagerViewModel : ViewModel(){
                 it.copy(templates = it.templates + template)
             }
         }
+        saveTemplates()
     }
     fun removeTemplate(template: Template){
         _uiState.update { it.copy(templates = it.templates - template) }
+        saveTemplates()
     }
 }
