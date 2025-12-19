@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
 import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
+import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
@@ -67,11 +68,13 @@ import com.hubert.gymnodders.ui.theme.AppColors
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun StartRoutine(currentTemplate: RoutineViewModel){
-    val currentRoutine by currentTemplate.uiState.collectAsState()
-    val totalNumberOfExercises = currentRoutine.template.exercises.size
+fun StartRoutine(currentTemplate: TemplateManagerViewModel){
+    val currentManager by currentTemplate.uiState.collectAsState()
+    val activeTemplate = currentManager.currentlyStartingTemplate
+
+    val totalNumberOfExercises = activeTemplate.exercises.size
     var currentIndex = remember { mutableIntStateOf(0) }
-    var currentExercise = currentRoutine.template.exercises[0]
+    var currentExercise = activeTemplate.exercises[currentIndex.intValue]
 
     var pagerState = rememberPagerState(initialPage = currentIndex.intValue, pageCount = {totalNumberOfExercises})
 
@@ -80,13 +83,13 @@ fun StartRoutine(currentTemplate: RoutineViewModel){
             contentColor = AppColors.White,
             modifier = Modifier.fillMaxSize(),
             topBar = {
-                topBarContent(currentTemplate = currentRoutine.template,
+                topBarContent(activeTemplate,
                     onDeleteWorkout = {},
                     onSaveWorkout = {})
             },
             bottomBar = {
                 bottomBarContent(
-                    template = currentRoutine.template,
+                    template = activeTemplate,
                     onBottomBarDotClick = {
                         currentIndex.intValue = it
                     },currentIndex
@@ -96,7 +99,7 @@ fun StartRoutine(currentTemplate: RoutineViewModel){
             HorizontalPager(state = pagerState) { pageIndex ->
                 mainContent(modifier = Modifier.padding(innerPadding),
                             currentExercise,
-                            onRepetitionsChange = {newRepetitions,SetExercise -> currentTemplate.updateReps(currentExercise,newRepetitions,SetExercise)},
+                            onRepetitionsChange = {newRepetitions,SetExercise -> currentTemplate.updateRepetitions(currentExercise,newRepetitions,SetExercise)},
                             onWeightChange = {newWeight,Set -> currentTemplate.updateWeight(currentExercise,newWeight,Set)},
                             onRemoveSet = {currentTemplate.removeSet(currentExercise,currentExercise.sets.last())},
                             onAddSet = {currentTemplate.addSet(currentExercise)}

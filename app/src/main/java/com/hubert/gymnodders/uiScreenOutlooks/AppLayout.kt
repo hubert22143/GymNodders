@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -33,11 +34,15 @@ import com.hubert.gymnodders.uiScreenOutlooks.routineMenu.RoutineMenu
 @Composable
 fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel()){
     val uiState = viewModel.uiState.collectAsState()
+    val showBottomBar by viewModel.isBottomBarVisible.collectAsState()
 
     Scaffold(bottomBar = {
-        BottomMenuLayout(uiState.value.selectedType,
-            {viewModel.updateCurrentInstance(it)}
-        )
+        if(showBottomBar) {
+            BottomMenuLayout(
+                uiState.value.selectedType,
+                { viewModel.updateCurrentInstance(it) }
+            )
+        }
     }
     ) {
         innerPadding ->
@@ -45,7 +50,8 @@ fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel
             NavigationType.HOME -> MenuLayout(modifier = Modifier.background(color = AppColors.homeTopMenu).padding(innerPadding))
             NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
             NavigationType.WORKOUTS -> ExerciseMenuInitial(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
-            NavigationType.ROUTINE -> RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
+            NavigationType.ROUTINE ->
+                RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding),currentNavModel = viewModel)
         }
     }
 }

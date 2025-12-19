@@ -14,23 +14,20 @@ class RoutineViewModel : ViewModel(){
     val uiState = _uiState.asStateFlow()
 
 
-    fun initializeCurrentWorkout(currentTemplate: Template){
-     _uiState.update {it.copy(template = currentTemplate)}
-    }
-    fun updateWeight(exercise: Workout, newWeight: String, currentSet: SetExercise){
-        TemplateEditor.updateWeight(_uiState.value.template,exercise,newWeight,currentSet)
-    }
-    fun updateReps(exercise: Workout,newRepetitions: String,currentSet: SetExercise){
-        TemplateEditor.updateRepetitions(_uiState.value.template,exercise,newRepetitions,currentSet)
-    }
-    fun removeSet(exercise: Workout,setExercise: SetExercise){
-        TemplateEditor.removeSet(_uiState.value.template,exercise,setExercise)
-    }
-    fun addSet(exercise: Workout){
-        TemplateEditor.addSet(_uiState.value.template,exercise)
+    fun addTemplate(){
 
     }
 
+    fun addSet(){
 
+    }
+    fun removeSet(){
 
+    }
+    fun addExercise(){
+
+    }
+    fun removeExercise(){
+
+    }
 }

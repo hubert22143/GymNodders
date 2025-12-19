@@ -34,6 +34,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hubert.gymnodders.R
 import com.hubert.gymnodders.logic.DTO.TemplateStorage
+import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
 import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
@@ -49,7 +50,7 @@ object RoutineScreen{
     const val START_ROUTINE = "START ROUTINE"
 }
 @Composable
-fun RoutineMenu(modifier: Modifier,routineModel: RoutineViewModel = RoutineViewModel()){
+fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel){
     val context = LocalContext.current
     val viewModel: TemplateManagerViewModel = viewModel(
         factory = TemplateManagerViewModelFactory(
@@ -67,7 +68,11 @@ fun RoutineMenu(modifier: Modifier,routineModel: RoutineViewModel = RoutineViewM
                     viewModel.currentlyEditingTemplate(template)
                     routineScreen = RoutineScreen.ADD
                 },
-                onStartRoutine = {routineModel.initializeCurrentWorkout(it)})
+                onStartRoutine = {
+                    viewModel.initializeStartingWorkout(it)
+                    routineScreen = RoutineScreen.START_ROUTINE
+                }
+            )
             RoutineScreen.ADD -> AddRoutineLayout(
                 modifier,
                 onBackClick = { routineScreen = RoutineScreen.MAIN },
@@ -86,7 +91,10 @@ fun RoutineMenu(modifier: Modifier,routineModel: RoutineViewModel = RoutineViewM
                     }
                 )
             }
-            RoutineScreen.START_ROUTINE -> StartRoutine(routineModel)
+            RoutineScreen.START_ROUTINE -> {
+                StartRoutine(viewModel)
+                currentNavModel.toggleBottomBarVisibility()
+            }
         }
     }
 

@@ -22,6 +22,10 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
     init {
         loadTemplates()
     }
+    fun initializeStartingWorkout(template: Template) : Template{
+        _uiState.update { it.copy(currentlyStartingTemplate = template) }
+        return template
+    }
     fun loadTemplates(){
         try{
             val loaded = storage.loadTemplates()

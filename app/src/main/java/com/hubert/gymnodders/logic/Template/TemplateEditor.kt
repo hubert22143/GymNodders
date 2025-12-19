@@ -6,9 +6,6 @@ import com.hubert.gymnodders.logic.Workout.Workout
 
 object TemplateEditor {
     val FULL_DAYS_OF_WEEK = listOf("MON","TUE","WED","THUR","FRI","SAT","SUN")
-
-
-
     fun addExercise(template: Template,exercise: ExerciseDefinition) : Template{
         val convertToWorkout = Workout(
             exerciseDefinitionId = exercise.id,
