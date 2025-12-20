@@ -83,4 +83,14 @@ object TemplateEditor {
         }
         return template.copy(exercises = updatedExercises)
     }
+    fun dropLastSet(template: Template,exercise: Workout) : Template {
+        val updatedSet = template.exercises.map { currentExercise ->
+            if(currentExercise.sets.size > 0 && exercise.id == currentExercise.id){
+                currentExercise.copy(sets = currentExercise.sets.dropLast(1))
+            }else {
+                currentExercise
+            }
+        }
+        return template.copy(exercises = updatedSet)
+    }
 }

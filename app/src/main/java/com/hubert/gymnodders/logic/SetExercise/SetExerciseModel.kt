@@ -4,6 +4,6 @@ import java.util.UUID
 
 data class SetExercise(
     val id: String = UUID.randomUUID().toString(),
-    val weight: String = "",
-    val repetitions: String = ""
+    val weight: String = "0",
+    val repetitions: String = "0"
 )

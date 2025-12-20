@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -70,39 +71,34 @@ import com.hubert.gymnodders.ui.theme.AppColors
 @Composable
 fun StartRoutine(currentTemplate: TemplateManagerViewModel){
     val currentManager by currentTemplate.uiState.collectAsState()
-    val activeTemplate = currentManager.currentlyStartingTemplate
-
-    val totalNumberOfExercises = activeTemplate.exercises.size
-    var currentIndex = remember { mutableIntStateOf(0) }
-    var currentExercise = activeTemplate.exercises[currentIndex.intValue]
-
-    var pagerState = rememberPagerState(initialPage = currentIndex.intValue, pageCount = {totalNumberOfExercises})
+    val pagerState = rememberPagerState(initialPage =  currentManager.currentIndex, pageCount = {currentManager.currentlyStartingTemplate.exercises.size})
 
         Scaffold(
             containerColor = AppColors.globalLightBlue,
             contentColor = AppColors.White,
             modifier = Modifier.fillMaxSize(),
             topBar = {
-                topBarContent(activeTemplate,
+                topBarContent(currentManager.currentlyStartingTemplate,
                     onDeleteWorkout = {},
                     onSaveWorkout = {})
             },
             bottomBar = {
                 bottomBarContent(
-                    template = activeTemplate,
+                    template = currentManager.currentlyStartingTemplate,
                     onBottomBarDotClick = {
-                        currentIndex.intValue = it
-                    },currentIndex
+                        currentTemplate.updateCurrentIndex(it)
+                    },
+                    currentIndex = pagerState.currentPage
                 )
             })
         { innerPadding ->
             HorizontalPager(state = pagerState) { pageIndex ->
                 mainContent(modifier = Modifier.padding(innerPadding),
-                            currentExercise,
-                            onRepetitionsChange = {newRepetitions,SetExercise -> currentTemplate.updateRepetitions(currentExercise,newRepetitions,SetExercise)},
-                            onWeightChange = {newWeight,Set -> currentTemplate.updateWeight(currentExercise,newWeight,Set)},
-                            onRemoveSet = {currentTemplate.removeSet(currentExercise,currentExercise.sets.last())},
-                            onAddSet = {currentTemplate.addSet(currentExercise)}
+                    currentManager.currentlyStartingTemplate.exercises[pageIndex],
+                            onRepetitionsChange = {newRepetitions,set -> currentTemplate.updateRepetitions(currentManager.currentlyStartingTemplate.exercises[pageIndex],newRepetitions,set)},
+                            onWeightChange = {newWeight,set -> currentTemplate.updateWeight(currentManager.currentlyStartingTemplate.exercises[pageIndex],newWeight,set)},
+                            onRemoveSet = {currentTemplate.removeLastSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])},
+                            onAddSet = {currentTemplate.addSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])}
                 )
             }
             }
@@ -153,7 +149,7 @@ fun topBarContent(currentTemplate: Template,onDeleteWorkout: () -> Unit,onSaveWo
     }
 }
 @Composable
-fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,currentIndex: MutableIntState){
+fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,currentIndex: Int){
     Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).navigationBarsPadding().padding(20.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically){
@@ -161,7 +157,7 @@ fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,curr
             IconButton(modifier = Modifier.padding(10.dp),
                 onClick = {onBottomBarDotClick(index)}) {
                 Icon(
-                    imageVector =if(index == currentIndex.intValue ) Icons.Default.Circle else Icons.Outlined.Circle,
+                    imageVector =if(index == currentIndex ) Icons.Default.Circle else Icons.Outlined.Circle,
                     modifier = Modifier.size(25.dp),
                     contentDescription = "Current shown exercise"
                 )
@@ -171,7 +167,11 @@ fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,curr
     }
 }
 @Composable
-fun mainContent(modifier: Modifier, exercise: Workout, onWeightChange: (String, SetExercise) -> Unit, onRepetitionsChange: (String, SetExercise) -> Unit,onAddSet: () -> Unit,onRemoveSet: () -> Unit){
+fun mainContent(modifier: Modifier, exercise: Workout,
+                onWeightChange: (String, SetExercise) -> Unit,
+                onRepetitionsChange: (String, SetExercise) -> Unit,
+                onAddSet: () -> Unit,
+                onRemoveSet: () -> Unit){
     Column(modifier = modifier.fillMaxSize()) {
         displayRoutineData(exercise)
         displayExerciseData(exercise, onWeightChange = onWeightChange, onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet)
@@ -200,11 +200,19 @@ fun displayRoutineData(currentExercise: Workout){
     }
 }
 @Composable
-fun displayExerciseData(currentExercise: Workout, onWeightChange: (String, SetExercise) -> Unit, onRepetitionsChange: (String, SetExercise) -> Unit,onAddSet: () -> Unit,onRemoveSet: () -> Unit){
+fun displayExerciseData(currentExercise: Workout,
+                        onWeightChange: (String, SetExercise) -> Unit,
+                        onRepetitionsChange: (String, SetExercise) -> Unit,
+                        onAddSet: () -> Unit,
+                        onRemoveSet: () -> Unit){
     Column(modifier = Modifier.fillMaxWidth().padding(20.dp)){
         displayCurrentExerciseInfo(currentExercise)
         Spacer(modifier = Modifier.height(30.dp))
-        displayCurrentExerciseSets(currentExercise, onWeightChange = onWeightChange , onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet)
+        displayCurrentExerciseSets(currentExercise,
+            onWeightChange = onWeightChange,
+            onRepetitionsChange = onRepetitionsChange,
+            onAddSet = onAddSet,
+            onRemoveSet = onRemoveSet)
     }
 }
 @Composable
@@ -229,8 +237,11 @@ fun displayCurrentExerciseInfo(currentExercise: Workout){
     }
 }
 @Composable
-fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String, SetExercise) -> Unit, onRepetitionsChange: (String, SetExercise) -> Unit,onRemoveSet: () -> Unit,onAddSet: () -> Unit){
-        Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker), horizontalArrangement = Arrangement.SpaceBetween) {
+fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String, SetExercise) -> Unit,
+                               onRepetitionsChange: (String, SetExercise) -> Unit,
+                               onRemoveSet: () -> Unit,
+                               onAddSet: () -> Unit){
+        Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).padding(15.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 "SET",
                 fontSize = 18.sp,
@@ -265,25 +276,43 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     IconButton(onClick = {}) {
-                        Text(text = "${index + 1}",fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "${index + 1}", fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 previousInput("...", {}, modifier = Modifier.weight(1f))
                 weightInput(
                     item.weight,
-                    onValueChange = {newWeight -> onWeightChange(newWeight,item)},
+                    onValueChange = { newWeight ->
+                        val weightRegex = Regex("^\\d{0,4}$")
+                        if (newWeight.matches(weightRegex)) {
+                            onWeightChange(newWeight, item)
+                        }
+                    },
                     modifier = Modifier.weight(1f)
                 )
-                repetitionsInput(item.repetitions, onValueChange = { newRepetitons -> onRepetitionsChange(newRepetitons,item)}, modifier = Modifier.weight(1f))
+                repetitionsInput(item.repetitions, onValueChange = { newRepetitons ->
+                    val repsRegex = Regex("^\\d{0,4}$")
+                    if (newRepetitons.matches(repsRegex))
+                        onRepetitionsChange(newRepetitons, item) }, modifier = Modifier.weight(1f))
             }
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        displayCurrentExerciseOptions(onRemoveSet = onRemoveSet, onAddSet = onAddSet, modifier = Modifier.align(Alignment.BottomCenter))
+        displayCurrentExerciseOptions(
+            onRemoveSet = onRemoveSet,
+            onAddSet = onAddSet,
+            modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 @Composable
-fun newInput(modifier: Modifier = Modifier,textStyle: TextStyle = LocalTextStyle.current,textAlign: TextAlign = TextAlign.End, value: String, placeholder: (@Composable () -> Unit)? = null, onValueChange: (String) -> Unit, isNumber: Boolean = true, readOnly: Boolean = false){
+fun newInput(modifier: Modifier = Modifier,
+             textStyle: TextStyle = LocalTextStyle.current,
+             textAlign: TextAlign = TextAlign.End,
+             value: String,
+             placeholder: (String),
+             onValueChange: (String) -> Unit,
+             isNumber: Boolean = true,
+             readOnly: Boolean = false){
     OutlinedTextField(value = value,
                       textStyle = textStyle.copy(
                           fontSize = 16.sp,
@@ -301,7 +330,7 @@ fun newInput(modifier: Modifier = Modifier,textStyle: TextStyle = LocalTextStyle
                       ),
                       onValueChange = onValueChange,
                       modifier = modifier,
-                      placeholder = {Text("$placeholder", textAlign = TextAlign.Center,modifier = Modifier.fillMaxWidth())},
+                      placeholder = {Text(placeholder, textAlign = TextAlign.Center,modifier = Modifier.fillMaxWidth())},
                       readOnly = readOnly,
                       keyboardOptions = KeyboardOptions(
                           keyboardType = if(!isNumber) KeyboardType.Text else KeyboardType.Number))
@@ -312,7 +341,7 @@ fun previousInput(value: String, onValueChange: (String) -> Unit,modifier: Modif
     textAlign = textAlign,
     modifier = modifier,
     value = value,
-    placeholder = {Text("Asd")},
+    placeholder = "...",
     onValueChange = onValueChange,
     readOnly = true,
 )
@@ -321,12 +350,14 @@ fun weightInput(value: String, onValueChange: (String) -> Unit,modifier: Modifie
     modifier = modifier,
     value = value,
     onValueChange = onValueChange,
+    placeholder = "0"
 )
 @Composable
 fun repetitionsInput(value: String,onValueChange: (String) -> Unit,modifier: Modifier) = newInput(
     modifier = modifier,
     value = value,
     onValueChange = onValueChange,
+    placeholder = "0"
 )
 @Composable
 fun displayCurrentExerciseOptions(onRemoveSet: () -> Unit,onAddSet: () -> Unit,modifier: Modifier){

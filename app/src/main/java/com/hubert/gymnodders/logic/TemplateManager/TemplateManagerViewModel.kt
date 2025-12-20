@@ -23,8 +23,11 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
         loadTemplates()
     }
     fun initializeStartingWorkout(template: Template) : Template{
-        _uiState.update { it.copy(currentlyStartingTemplate = template) }
+        _uiState.update { it.copy(currentlyStartingTemplate = template, currentIndex = 0 , workoutStarted = true) }
         return template
+    }
+    fun updateCurrentIndex(newIndex: Int){
+        _uiState.update { it.copy(currentIndex = newIndex) }
     }
     fun loadTemplates(){
         try{
@@ -58,14 +61,32 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
     }
     fun addSet(exercise: Workout){
         _uiState.update {
-            val updatedSetList = TemplateEditor.addSet(_uiState.value.activeDraft,exercise)
-            it.copy(activeDraft = updatedSetList)
+            if(_uiState.value.workoutStarted){
+                val updatedSetList = TemplateEditor.addSet(_uiState.value.currentlyStartingTemplate, exercise)
+                it.copy(currentlyStartingTemplate = updatedSetList)
+            }else {
+                val updatedSetList = TemplateEditor.addSet(_uiState.value.activeDraft, exercise)
+                it.copy(activeDraft = updatedSetList)
+            }
         }
     }
     fun removeSet(exercise: Workout,setExercise: SetExercise){
         _uiState.update {
-            val updatedSetList = TemplateEditor.removeSet(_uiState.value.activeDraft,exercise,setExercise)
-            it.copy(activeDraft = updatedSetList)
+            if(_uiState.value.workoutStarted){
+                val updatedSetList = TemplateEditor.removeSet(_uiState.value.currentlyStartingTemplate, exercise, setExercise)
+                it.copy(currentlyStartingTemplate = updatedSetList)
+
+            }else {
+                val updatedSetList =
+                    TemplateEditor.removeSet(_uiState.value.activeDraft, exercise, setExercise)
+                it.copy(activeDraft = updatedSetList)
+            }
+        }
+    }
+    fun removeLastSet(exercise: Workout){
+        _uiState.update {
+            val updatedTemplate = TemplateEditor.dropLastSet(_uiState.value.currentlyStartingTemplate,exercise)
+            it.copy(currentlyStartingTemplate = updatedTemplate)
         }
     }
     fun updateTemplateName(newTemplateName: String){
@@ -76,14 +97,44 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
     }
     fun updateWeight(exercise: Workout,newWeight: String,setExercise: SetExercise){
         _uiState.update {
-            val updatedWeightTemplate = TemplateEditor.updateWeight(_uiState.value.activeDraft,exercise,newWeight,setExercise)
-            it.copy(activeDraft = updatedWeightTemplate)
+            if(_uiState.value.workoutStarted){
+                val updatedWeightTemplate = TemplateEditor.updateWeight(
+                    _uiState.value.currentlyStartingTemplate,
+                    exercise,
+                    newWeight,
+                    setExercise
+                )
+                it.copy(currentlyStartingTemplate = updatedWeightTemplate)
+            }else {
+                val updatedWeightTemplate = TemplateEditor.updateWeight(
+                    _uiState.value.activeDraft,
+                    exercise,
+                    newWeight,
+                    setExercise
+                )
+                it.copy(activeDraft = updatedWeightTemplate)
+            }
         }
     }
     fun updateRepetitions(exercise: Workout,newRepetitions: String,setExercise: SetExercise){
         _uiState.update {
-            val updatedRepetitionsTemplate = TemplateEditor.updateRepetitions(_uiState.value.activeDraft,exercise,newRepetitions,setExercise)
-            it.copy(activeDraft = updatedRepetitionsTemplate)
+            if(_uiState.value.workoutStarted){
+                val updatedRepetitionsTemplate = TemplateEditor.updateRepetitions(
+                    _uiState.value.currentlyStartingTemplate,
+                    exercise,
+                    newRepetitions,
+                    setExercise
+                )
+                it.copy(currentlyStartingTemplate = updatedRepetitionsTemplate)
+            }else {
+                val updatedRepetitionsTemplate = TemplateEditor.updateRepetitions(
+                    _uiState.value.activeDraft,
+                    exercise,
+                    newRepetitions,
+                    setExercise
+                )
+                it.copy(activeDraft = updatedRepetitionsTemplate)
+            }
         }
     }
     fun updateDaysActive(newDay: String){
