@@ -15,8 +15,8 @@ android {
         applicationId = "com.hubert.gymnodders"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.6"
+        versionCode = 8
+        versionName = "0.61"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
