@@ -67,7 +67,10 @@ fun StartRoutine(currentTemplate: TemplateManagerViewModel,
                  onDiscardTemplate: () -> Unit,
                  onSaveWorkout: () -> Unit){
     val currentManager by currentTemplate.uiState.collectAsState()
-    val pagerState = rememberPagerState(initialPage =  currentManager.currentIndex, pageCount = {currentManager.currentlyStartingTemplate.exercises.size})
+    val pagerState = rememberPagerState(
+        initialPage = currentManager.currentIndex,
+        pageCount = {currentManager.currentlyStartingTemplate.exercises.size}
+    )
         Scaffold(
             containerColor = AppColors.globalLightBlue,
             contentColor = AppColors.White,

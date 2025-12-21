@@ -51,7 +51,7 @@ fun AddRoutineLayout(
     viewModel : TemplateManagerViewModel
     ) {
     val uiState = viewModel.uiState.collectAsState()
-        Column(modifier.fillMaxSize().background(AppColors.globalLightBlue)) {
+        Column(modifier.fillMaxSize().background(AppColors.globalLightBlue)){
         Row(
             modifier = Modifier.padding(12.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

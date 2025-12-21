@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,11 +38,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.ui.theme.AppColors
-
 
 
 enum class OptionsNavigation{
@@ -54,11 +53,11 @@ enum class EveryOption{
 }
 
 @Composable
-fun OptionsLayout(modifier: Modifier, returnHome: () -> Unit){
+fun OptionsLayout(returnHome: () -> Unit){
     var currentScreen by remember { mutableStateOf(OptionsNavigation.DEFAULT) }
     when(currentScreen){
         OptionsNavigation.DEFAULT -> {
-            EveryOption(modifier,
+            EveryOption(modifier = Modifier,
                 returnToHome = returnHome,
                 onContactClick = {
                     currentScreen = OptionsNavigation.CONTACT
@@ -66,6 +65,11 @@ fun OptionsLayout(modifier: Modifier, returnHome: () -> Unit){
         }
 
         OptionsNavigation.CONTACT -> {
+            ContactInformation(
+                returnToOptions = {
+                    currentScreen = OptionsNavigation.DEFAULT
+                }
+            )
 
         }
     }
@@ -78,7 +82,7 @@ fun EveryOption(modifier: Modifier,
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(16.dp).statusBarsPadding(),
             contentAlignment = Alignment.Center
         ) {
             IconButton(
@@ -107,7 +111,7 @@ fun EveryOption(modifier: Modifier,
 }
 @Composable
 fun ContactOption(onContactClick: () -> Unit){
-        Row(modifier = Modifier.padding(20.dp).fillMaxWidth().clickable(onClick = {onContactClick}), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
+        Row(modifier = Modifier.padding(20.dp).fillMaxWidth().clickable(onClick = {onContactClick()}), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
                 Icon(
                     imageVector = Icons.Default.Mail,
                     contentDescription = "Contact Me",
@@ -121,20 +125,14 @@ fun ContactOption(onContactClick: () -> Unit){
                 )
             }
         }
-
-@Preview
-@Composable
-fun previewContactInformation(){
-    ContactInformation({})
-}
 @Composable
 fun ContactInformation(returnToOptions: () -> Unit) {
     Column(modifier = Modifier
             .fillMaxSize()
             .background(AppColors.globalLightBlue)
-            .padding(16.dp)
+            .padding(7.dp).statusBarsPadding()
     ) {
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.fillMaxWidth().padding(10.dp), contentAlignment = Alignment.Center) {
             IconButton(
                 onClick = { returnToOptions() },
                 modifier = Modifier.align(Alignment.CenterStart)
@@ -173,13 +171,13 @@ fun ContactInformation(returnToOptions: () -> Unit) {
                 Text(
                     text = "Support Email",
                     color = AppColors.Gray,
-                    fontSize = 12.sp
+                    fontSize = 16.sp
                 )
                 Text(
-                    text = "support@yourdomain.com",
+                    text = "GYMnodders@proton.me",
                     color = AppColors.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

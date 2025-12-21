@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
@@ -39,38 +40,34 @@ enum class HomeNavigation{
 @Composable
 fun MenuLayout(modifier: Modifier = Modifier,currentNavModel : CurrentInstanceViewModel){
     var currentScreen by remember { mutableStateOf(HomeNavigation.DEFAULT) }
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopMenuLayout(onSettingsClick = {
-                currentScreen = HomeNavigation.OPTIONS
-            })
-        }
-    ){ innerPadding ->
-        when(currentScreen){
-            HomeNavigation.DEFAULT -> {
+
+    when(currentScreen){
+        HomeNavigation.DEFAULT -> {
+            Scaffold(topBar = {
+                TopMenuLayout {
+                    currentScreen = HomeNavigation.OPTIONS
+                }
+            }) { innerPadding ->
                 MiddleMenuLayout(
                     modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding)
                 )
             }
-            HomeNavigation.OPTIONS -> {
-                currentNavModel.toggleBottomBarVisibility()
-                OptionsLayout(modifier = Modifier.padding(innerPadding),
-                              returnHome = {
-                                  currentScreen = HomeNavigation.DEFAULT
-                              })
-
-            }
         }
+        HomeNavigation.OPTIONS -> {
+            currentNavModel.toggleBottomBarVisibility()
+            OptionsLayout(returnHome = {
+                    currentScreen = HomeNavigation.DEFAULT
+                    currentNavModel.toggleBottomBarVisibility()
+                })
 
-
+        }
     }
 }
 @Composable
 fun TopMenuLayout(onSettingsClick: () -> Unit){
     Row(verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth().background(AppColors.homeTopMenu)) {
+        modifier = Modifier.fillMaxWidth().background(AppColors.homeTopMenu).statusBarsPadding()) {
         IconButton(onClick = {},
                    modifier = Modifier.size(45.dp)) {
             Icon(
