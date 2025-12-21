@@ -22,6 +22,9 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
     init {
         loadTemplates()
     }
+    fun discardStartingTemplate(){
+        _uiState.update { it.copy(currentlyStartingTemplate = Template(), currentIndex = 0 , workoutStarted = false) }
+    }
     fun initializeStartingWorkout(template: Template) : Template{
         _uiState.update { it.copy(currentlyStartingTemplate = template, currentIndex = 0 , workoutStarted = true) }
         return template

@@ -40,12 +40,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -58,7 +54,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
 import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
@@ -66,21 +61,24 @@ import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
-
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun StartRoutine(currentTemplate: TemplateManagerViewModel){
+fun StartRoutine(currentTemplate: TemplateManagerViewModel,
+                 onDiscardTemplate: () -> Unit,
+                 onSaveWorkout: () -> Unit){
     val currentManager by currentTemplate.uiState.collectAsState()
     val pagerState = rememberPagerState(initialPage =  currentManager.currentIndex, pageCount = {currentManager.currentlyStartingTemplate.exercises.size})
-
         Scaffold(
             containerColor = AppColors.globalLightBlue,
             contentColor = AppColors.White,
             modifier = Modifier.fillMaxSize(),
             topBar = {
-                topBarContent(currentManager.currentlyStartingTemplate,
-                    onDeleteWorkout = {},
-                    onSaveWorkout = {})
+                TopBarContent(currentManager.currentlyStartingTemplate,
+                    onDeleteWorkout = {
+                        currentTemplate.discardStartingTemplate()
+                        onDiscardTemplate()
+                    },
+                    onSaveWorkout = onSaveWorkout)
             },
             bottomBar = {
                 bottomBarContent(
@@ -98,14 +96,15 @@ fun StartRoutine(currentTemplate: TemplateManagerViewModel){
                             onRepetitionsChange = {newRepetitions,set -> currentTemplate.updateRepetitions(currentManager.currentlyStartingTemplate.exercises[pageIndex],newRepetitions,set)},
                             onWeightChange = {newWeight,set -> currentTemplate.updateWeight(currentManager.currentlyStartingTemplate.exercises[pageIndex],newWeight,set)},
                             onRemoveSet = {currentTemplate.removeLastSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])},
-                            onAddSet = {currentTemplate.addSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])}
+                            onAddSet = {currentTemplate.addSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])},
+                            exercisesLeft = currentManager.currentlyStartingTemplate.exercises.size - pageIndex
                 )
             }
             }
 
 }
 @Composable
-fun topBarContent(currentTemplate: Template,onDeleteWorkout: () -> Unit,onSaveWorkout: () -> Unit){
+fun TopBarContent(currentTemplate: Template, onDeleteWorkout: () -> Unit, onSaveWorkout: () -> Unit){
     Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).statusBarsPadding().padding(5.dp),
         verticalAlignment = Alignment.CenterVertically){
         IconButton(onClick = {onDeleteWorkout()}){
@@ -138,7 +137,7 @@ fun topBarContent(currentTemplate: Template,onDeleteWorkout: () -> Unit,onSaveWo
                     contentColor = AppColors.White,
                     disabledContentColor = AppColors.White,
                     disabledContainerColor = AppColors.Green
-                ), onClick = (onSaveWorkout)) {
+                ), onClick = {onSaveWorkout()}) {
                 Text(
                     "FINISH",
                     fontWeight = FontWeight.Bold,
@@ -171,14 +170,15 @@ fun mainContent(modifier: Modifier, exercise: Workout,
                 onWeightChange: (String, SetExercise) -> Unit,
                 onRepetitionsChange: (String, SetExercise) -> Unit,
                 onAddSet: () -> Unit,
-                onRemoveSet: () -> Unit){
+                onRemoveSet: () -> Unit,
+                exercisesLeft: Int){
     Column(modifier = modifier.fillMaxSize()) {
-        displayRoutineData(exercise)
+        displayRoutineData(exercise, exercisesLeft)
         displayExerciseData(exercise, onWeightChange = onWeightChange, onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet)
     }
 }
 @Composable
-fun displayRoutineData(currentExercise: Workout){
+fun displayRoutineData(currentExercise: Workout,exercisesLeft: Int){
     Card(modifier = Modifier.fillMaxWidth().padding(20.dp),
          colors = CardDefaults.cardColors(
              containerColor = AppColors.menuDarker,
@@ -192,9 +192,9 @@ fun displayRoutineData(currentExercise: Workout){
                 Text("Exercises Left", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween){
-                Text("...", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("0:00...", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("${currentExercise.restTime}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(modifier = Modifier.clickable{},text = "...", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(modifier = Modifier.clickable{},text = "${exercisesLeft}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

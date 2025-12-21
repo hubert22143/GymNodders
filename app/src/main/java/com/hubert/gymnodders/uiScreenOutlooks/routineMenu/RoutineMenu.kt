@@ -29,13 +29,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hubert.gymnodders.R
 import com.hubert.gymnodders.logic.DTO.TemplateStorage
 import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
-import com.hubert.gymnodders.logic.RoutineManager.RoutineViewModel
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModelFactory
@@ -48,6 +45,7 @@ object RoutineScreen{
     const val ADD = "ADD_ROUTINE"
     const val SELECT = "SELECT_EXERCISE"
     const val START_ROUTINE = "START ROUTINE"
+    const val STATISTICS = "STATISTICS"
 }
 @Composable
 fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel){
@@ -92,8 +90,22 @@ fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel){
                 )
             }
             RoutineScreen.START_ROUTINE -> {
-                StartRoutine(viewModel)
+                StartRoutine(
+                    currentTemplate = viewModel,
+                    onDiscardTemplate = {
+                        currentNavModel.toggleBottomBarVisibility()
+                        routineScreen = RoutineScreen.MAIN
+                    },
+                    onSaveWorkout = {
+                        currentNavModel.toggleBottomBarVisibility()
+                        routineScreen = RoutineScreen.STATISTICS
+                    }
+                    )
                 currentNavModel.toggleBottomBarVisibility()
+            }
+
+            RoutineScreen.STATISTICS -> {
+                StatisticsLayout()
             }
         }
     }

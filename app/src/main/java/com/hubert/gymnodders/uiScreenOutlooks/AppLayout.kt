@@ -47,8 +47,8 @@ fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel
     ) {
         innerPadding ->
         when(uiState.value.selectedType){
-            NavigationType.HOME -> MenuLayout(modifier = Modifier.background(color = AppColors.homeTopMenu).padding(innerPadding))
-            NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
+            NavigationType.HOME -> MenuLayout(modifier = Modifier.background(color = AppColors.homeTopMenu).padding(innerPadding),currentNavModel = viewModel)
+            NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding))
             NavigationType.WORKOUTS -> ExerciseMenuInitial(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
             NavigationType.ROUTINE ->
                 RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding),currentNavModel = viewModel)
