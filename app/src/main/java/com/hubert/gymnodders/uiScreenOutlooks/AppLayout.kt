@@ -19,10 +19,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hubert.gymnodders.logic.DTO.WorkoutStorage
 import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
 import com.hubert.gymnodders.logic.Navigation.NavigationType
+import com.hubert.gymnodders.logic.WorkoutManager.WorkoutManagerViewModel
+import com.hubert.gymnodders.logic.WorkoutManager.WorkoutManagerViewModelFactory
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExerciseMenuInitial
 import com.hubert.gymnodders.uiScreenOutlooks.appStartingMenu.MenuLayout
@@ -35,6 +40,12 @@ import com.hubert.gymnodders.uiScreenOutlooks.routineMenu.RoutineMenu
 fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel()){
     val uiState = viewModel.uiState.collectAsState()
     val showBottomBar by viewModel.isBottomBarVisible.collectAsState()
+    val context = LocalContext.current
+    val workoutStorage: WorkoutManagerViewModel  = viewModel(
+        factory = WorkoutManagerViewModelFactory(
+            WorkoutStorage(context)
+        )
+    )
 
     Scaffold(bottomBar = {
         if(showBottomBar) {
@@ -49,10 +60,10 @@ fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel
         when(uiState.value.selectedType){
             NavigationType.HOME -> MenuLayout(modifier = Modifier.background(color = AppColors.homeTopMenu).padding(innerPadding),
                 currentNavModel = viewModel)
-            NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding))
+            NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding), workoutList = workoutStorage)
             NavigationType.WORKOUTS -> ExerciseMenuInitial(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
             NavigationType.ROUTINE ->
-                RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding),currentNavModel = viewModel)
+                RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding),currentNavModel = viewModel,workoutStorage = workoutStorage)
         }
     }
 }

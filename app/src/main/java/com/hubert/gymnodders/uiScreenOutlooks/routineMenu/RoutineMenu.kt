@@ -36,6 +36,7 @@ import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModelFactory
+import com.hubert.gymnodders.logic.WorkoutManager.WorkoutManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExercisesScreenHandler
 
@@ -48,7 +49,7 @@ object RoutineScreen{
     const val STATISTICS = "STATISTICS"
 }
 @Composable
-fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel){
+fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel,workoutStorage: WorkoutManagerViewModel){
     val context = LocalContext.current
     val viewModel: TemplateManagerViewModel = viewModel(
         factory = TemplateManagerViewModelFactory(
@@ -97,6 +98,7 @@ fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel){
                         routineScreen = RoutineScreen.MAIN
                     },
                     onSaveWorkout = {
+                        workoutStorage.saveFinishedTemplate(viewModel.saveCurrentWorkout())
                         currentNavModel.toggleBottomBarVisibility()
                         routineScreen = RoutineScreen.STATISTICS
                     }

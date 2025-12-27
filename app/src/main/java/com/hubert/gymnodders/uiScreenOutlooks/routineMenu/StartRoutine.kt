@@ -61,7 +61,7 @@ import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter", "SuspiciousIndentation")
 @Composable
 fun StartRoutine(currentTemplate: TemplateManagerViewModel,
                  onDiscardTemplate: () -> Unit,

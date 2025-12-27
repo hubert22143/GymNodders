@@ -187,4 +187,17 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
         _uiState.update { it.copy(templates = it.templates - template) }
         saveTemplates()
     }
+    fun saveCurrentWorkout() : Template{
+        val currentlySavedWorkout = _uiState.value.currentlyStartingTemplate
+        _uiState.update {
+            it.copy(
+                currentlyStartingTemplate = Template(),
+                currentIndex = 0,
+                workoutStarted = false
+            )
+        }
+        return currentlySavedWorkout
+    }
+
+
 }

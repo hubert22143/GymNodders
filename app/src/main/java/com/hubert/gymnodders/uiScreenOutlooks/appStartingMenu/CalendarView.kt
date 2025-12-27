@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hubert.gymnodders.logic.Calendar.CalendarViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 
@@ -37,7 +38,8 @@ fun PreviewMyLayout(){
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun WeekLayout(
-               viewModel: CalendarViewModel = CalendarViewModel()) {
+               viewModel: CalendarViewModel = viewModel()
+) {
     val state by viewModel.calendarState.collectAsState()
     Column(
         modifier = Modifier.fillMaxWidth().background(AppColors.globalLightBlue),
