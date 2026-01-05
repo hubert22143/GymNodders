@@ -3,6 +3,7 @@ package com.hubert.gymnodders.logic.TemplateManager
 import TemplateManagerModel
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.hubert.gymnodders.logic.DTO.TemplateError
 import com.hubert.gymnodders.logic.DTO.TemplateStorage
 import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
@@ -10,23 +11,35 @@ import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.Template.TemplateEditor
 import com.hubert.gymnodders.logic.Workout.Workout
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel(){
     private val _uiState = MutableStateFlow(TemplateManagerModel())
+    private var timerJob: Job? = null
     val uiState = _uiState.asStateFlow()
 
     init {
         loadTemplates()
     }
     fun discardStartingTemplate(){
-        _uiState.update { it.copy(currentlyStartingTemplate = Template(), currentIndex = 0 , workoutStarted = false) }
+        _uiState.update {
+            it.workoutDuration.resetTimer()
+            it.copy(currentlyStartingTemplate = Template(), currentIndex = 0 , workoutStarted = false) }
+        timerJob?.cancel()
+        timerJob = null
     }
     fun initializeStartingWorkout(template: Template) : Template{
         _uiState.update { it.copy(currentlyStartingTemplate = template, currentIndex = 0 , workoutStarted = true) }
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch(Dispatchers.Default) {
+            _uiState.value.workoutDuration.startTimer()
+        }
         return template
     }
     fun updateCurrentIndex(newIndex: Int){
@@ -188,16 +201,20 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
         saveTemplates()
     }
     fun saveCurrentWorkout() : Template{
+        //timer snapshot, to be sent further into history...
+        val totalTimeSpent = _uiState.value.workoutDuration.uiState.value.totalTime
+
+
         val currentlySavedWorkout = _uiState.value.currentlyStartingTemplate
         _uiState.update {
+            it.workoutDuration.resetTimer()
             it.copy(
+                latestStartingTemplate = it.currentlyStartingTemplate,
                 currentlyStartingTemplate = Template(),
                 currentIndex = 0,
-                workoutStarted = false
-            )
-        }
+                workoutStarted = false) }
+        timerJob?.cancel()
+        timerJob = null
         return currentlySavedWorkout
     }
-
-
 }

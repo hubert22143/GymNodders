@@ -56,6 +56,7 @@ fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel,wor
             TemplateStorage(context)
         )
     )
+    val uiState by viewModel.uiState.collectAsState()
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(
@@ -107,7 +108,13 @@ fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel,wor
             }
 
             RoutineScreen.STATISTICS -> {
-                StatisticsLayout()
+                currentNavModel.toggleBottomBarVisibility()
+                StatisticsLayout(modifier,
+                    uiState.latestStartingTemplate,
+                    onExitSummary = {routineScreen = RoutineScreen.MAIN;
+                                     currentNavModel.toggleBottomBarVisibility()
+                    }
+                )
             }
         }
     }

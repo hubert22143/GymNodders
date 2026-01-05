@@ -67,6 +67,7 @@ fun StartRoutine(currentTemplate: TemplateManagerViewModel,
                  onDiscardTemplate: () -> Unit,
                  onSaveWorkout: () -> Unit){
     val currentManager by currentTemplate.uiState.collectAsState()
+    val timerState by currentManager.workoutDuration.uiState.collectAsState()
     val pagerState = rememberPagerState(
         initialPage = currentManager.currentIndex,
         pageCount = {currentManager.currentlyStartingTemplate.exercises.size}
@@ -100,7 +101,8 @@ fun StartRoutine(currentTemplate: TemplateManagerViewModel,
                             onWeightChange = {newWeight,set -> currentTemplate.updateWeight(currentManager.currentlyStartingTemplate.exercises[pageIndex],newWeight,set)},
                             onRemoveSet = {currentTemplate.removeLastSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])},
                             onAddSet = {currentTemplate.addSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])},
-                            exercisesLeft = currentManager.currentlyStartingTemplate.exercises.size - pageIndex
+                            exercisesLeft = currentManager.currentlyStartingTemplate.exercises.size - pageIndex,
+                            getCurrentTime = {timerState.totalTime}
                 )
             }
             }
@@ -174,14 +176,15 @@ fun mainContent(modifier: Modifier, exercise: Workout,
                 onRepetitionsChange: (String, SetExercise) -> Unit,
                 onAddSet: () -> Unit,
                 onRemoveSet: () -> Unit,
-                exercisesLeft: Int){
+                exercisesLeft: Int,
+                getCurrentTime: () -> String){
     Column(modifier = modifier.fillMaxSize()) {
-        displayRoutineData(exercise, exercisesLeft)
+        displayRoutineData(exercise, exercisesLeft,getCurrentTime)
         displayExerciseData(exercise, onWeightChange = onWeightChange, onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet)
     }
 }
 @Composable
-fun displayRoutineData(currentExercise: Workout,exercisesLeft: Int){
+fun displayRoutineData(currentExercise: Workout,exercisesLeft: Int,getCurrentTime: () -> String){
     Card(modifier = Modifier.fillMaxWidth().padding(20.dp),
          colors = CardDefaults.cardColors(
              containerColor = AppColors.menuDarker,
@@ -190,12 +193,12 @@ fun displayRoutineData(currentExercise: Workout,exercisesLeft: Int){
         border = BorderStroke(2.dp, AppColors.menuMuchDarker)) {
         Column(modifier = Modifier.fillMaxWidth().padding(15.dp)){
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween){
-                Text("Duration", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Time Spent", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("Rest Time", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("Exercises Left", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween){
-                Text("0:00...", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = getCurrentTime(), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("${currentExercise.restTime}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(modifier = Modifier.clickable{},text = "${exercisesLeft}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }

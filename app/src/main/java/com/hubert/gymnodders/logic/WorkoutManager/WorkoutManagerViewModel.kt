@@ -14,7 +14,6 @@ class WorkoutManagerViewModel(private val workoutsStorage: WorkoutStorage) : Vie
     init{
         loadSavedTemplates()
     }
-
     fun saveFinishedTemplate(template: Template){
         _uiState.update {
             val updatedTemplateList = it.finishedWorkouts.plus(template)
