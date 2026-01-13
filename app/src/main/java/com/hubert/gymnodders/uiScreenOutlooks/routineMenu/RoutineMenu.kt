@@ -36,6 +36,7 @@ import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModelFactory
+import com.hubert.gymnodders.logic.Workout.PerformedWorkout
 import com.hubert.gymnodders.logic.WorkoutManager.WorkoutManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExercisesScreenHandler
@@ -51,12 +52,13 @@ object RoutineScreen{
 @Composable
 fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel,workoutStorage: WorkoutManagerViewModel){
     val context = LocalContext.current
+    val latestFinishedWorkout: PerformedWorkout
     val viewModel: TemplateManagerViewModel = viewModel(
         factory = TemplateManagerViewModelFactory(
             TemplateStorage(context)
         )
     )
-    val uiState by viewModel.uiState.collectAsState()
+    val workoutUiState = workoutStorage.uiState.collectAsState()
     var routineScreen by remember { mutableStateOf(RoutineScreen.MAIN)}
         when(routineScreen){
             RoutineScreen.MAIN -> RoutineMenuInitializer(
@@ -109,8 +111,7 @@ fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel,wor
 
             RoutineScreen.STATISTICS -> {
                 currentNavModel.toggleBottomBarVisibility()
-                StatisticsLayout(modifier,
-                    uiState.latestStartingTemplate,
+                StatisticsLayout(modifier, viewModel, workoutUiState.value.latestPerformedWorkout,
                     onExitSummary = {routineScreen = RoutineScreen.MAIN;
                                      currentNavModel.toggleBottomBarVisibility()
                     }

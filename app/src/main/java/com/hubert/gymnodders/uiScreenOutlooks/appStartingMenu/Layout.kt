@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hubert.gymnodders.logic.Calendar.CalendarViewModel
 import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 
@@ -38,7 +39,7 @@ enum class HomeNavigation{
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun MenuLayout(modifier: Modifier = Modifier,currentNavModel : CurrentInstanceViewModel){
+fun MenuLayout(modifier: Modifier = Modifier,currentNavModel : CurrentInstanceViewModel,calendar : CalendarViewModel){
     var currentScreen by remember { mutableStateOf(HomeNavigation.DEFAULT) }
 
     when(currentScreen){
@@ -49,7 +50,7 @@ fun MenuLayout(modifier: Modifier = Modifier,currentNavModel : CurrentInstanceVi
                 }
             }) { innerPadding ->
                 MiddleMenuLayout(
-                    modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding)
+                    modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding), calendar = calendar
                 )
             }
         }
@@ -90,9 +91,9 @@ fun TopMenuLayout(onSettingsClick: () -> Unit){
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun MiddleMenuLayout(modifier: Modifier){
+fun MiddleMenuLayout(modifier: Modifier, calendar: CalendarViewModel){
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally){
-        WeekLayout()
+        WeekLayout(viewModel = calendar )
         Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Text(
                 "Something will appear there soon...",

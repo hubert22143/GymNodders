@@ -93,4 +93,20 @@ object TemplateEditor {
         }
         return template.copy(exercises = updatedSet)
     }
+    fun toggleCompletedSet(template: Template,exercise: Workout,setExercise: SetExercise) : Template{
+        val toggledSetExercise = template.exercises.map {
+            if(it.id == exercise.id){
+                it.copy(sets = it.sets.map {
+                    if(it.id == setExercise.id){
+                        it.copy(isCompleted = !it.isCompleted)
+                    }else{
+                        it
+                    }
+                }
+                )}else{
+                it
+            }
+        }
+        return template.copy(exercises = toggledSetExercise)
+    }
 }

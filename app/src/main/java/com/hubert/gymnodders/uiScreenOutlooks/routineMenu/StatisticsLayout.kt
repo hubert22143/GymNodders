@@ -1,5 +1,6 @@
 package com.hubert.gymnodders.uiScreenOutlooks.routineMenu
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,29 +24,47 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hubert.gymnodders.logic.DTO.TemplateStorage
 import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
-import com.hubert.gymnodders.logic.Template.Template
+import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
+import com.hubert.gymnodders.logic.Workout.PerformedWorkout
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview
 @Composable
 fun PreviewStatisticsLayout(){
-    StatisticsLayout(Modifier,Template(),{})
+    StatisticsLayout(Modifier, TemplateManagerViewModel(storage = TemplateStorage(context = LocalContext.current)),PerformedWorkout(),{})
 }
 
 
 @Composable
-fun StatisticsLayout(modifier: Modifier,template: Template,onExitSummary: () -> Unit){
-    Box(modifier = modifier.fillMaxSize().background(AppColors.globalLightBlue)) {
+fun StatisticsLayout(modifier: Modifier, viewModel: TemplateManagerViewModel, workout: PerformedWorkout, onExitSummary: () -> Unit){
+    val workoutStatistics = mutableMapOf(
+        "DURATION" to workout.workoutDuration,
+        "TOTAL EXERCISES" to workout.template.exercises.size,
+        "SETS" to viewModel.getTotalAmountOfFinishedSets(workout.template),
+        "TOTAL REPETITIONS" to viewModel.getTotalAmountOfTotalRepetitions(workout.template),
+        "HEAVIEST WEIGHT" to viewModel.getHighestAmountOfWeightCarried(workout.template),
+        "TOTAL CARRIED" to viewModel.getTotalAmountLifted(workout.template)
+    )
+    val totalSets = viewModel.getTotalAmountOfSets(workout.template)
+    val totalFinishedSets = viewModel.getTotalAmountOfFinishedSets(workout.template)
+    val progress = viewModel.returnWorkoutPercentageProgress(totalFinishedSets,totalSets)
+    Box(modifier = modifier
+        .fillMaxSize()
+        .background(AppColors.globalLightBlue)) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(modifier = Modifier.fillMaxWidth()){
                 Text("Workout Summary", modifier = Modifier.align(alignment = Alignment.Center), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = AppColors.White)
@@ -66,7 +86,9 @@ fun StatisticsLayout(modifier: Modifier,template: Template,onExitSummary: () -> 
                         modifier = Modifier.padding(5.dp)
                     )
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(5.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(5.dp)
                             .background(AppColors.menuDarker, shape = RoundedCornerShape(10.dp))
                     ) {
                         Row(
@@ -74,7 +96,7 @@ fun StatisticsLayout(modifier: Modifier,template: Template,onExitSummary: () -> 
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                template.name,
+                                workout.template.name,
                                 color = AppColors.White,
                                 fontWeight = FontWeight.Bold
                             )
@@ -85,19 +107,14 @@ fun StatisticsLayout(modifier: Modifier,template: Template,onExitSummary: () -> 
                         ) {
                             Column() {
                                 Text(
-                                    "Today's Data",
-                                    color = AppColors.White,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    "Workout Time",
+                                    "Date: ${workout.date}",
                                     color = AppColors.White,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Column() {
                                 Text(
-                                    "Spent time Graph",
+                                    "...",
                                     color = AppColors.White,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -108,7 +125,9 @@ fun StatisticsLayout(modifier: Modifier,template: Template,onExitSummary: () -> 
                 }
                 item {
                     Box(
-                        modifier = Modifier.fillMaxWidth().padding(5.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(5.dp)
                             .background(AppColors.menuDarker, shape = RoundedCornerShape(10.dp))
                             .border(1.dp, AppColors.Gray, shape = RoundedCornerShape(10.dp))
                             .padding(15.dp)
@@ -118,35 +137,53 @@ fun StatisticsLayout(modifier: Modifier,template: Template,onExitSummary: () -> 
                             color = AppColors.White,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.align(alignment = Alignment.TopStart).padding(5.dp)
+                            modifier = Modifier
+                                .align(alignment = Alignment.TopStart)
+                                .padding(5.dp)
                         )
                         Text(
-                            "Percentage" + "%",
+                            "Percentage ${progress*100}" + "%",
                             color = AppColors.White,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.align(alignment = Alignment.BottomEnd).padding(5.dp)
+                            modifier = Modifier
+                                .align(alignment = Alignment.BottomEnd)
+                                .padding(5.dp)
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth()
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(5.dp)
                                 .align(alignment = Alignment.BottomCenter),
-                            5.dp,
-                            AppColors.Green
+                            color = AppColors.Green,
+                            trackColor = AppColors.Green.copy(alpha = 0.2f)
                         )
                     }
                 }
                 items(workoutStatistics.toList().chunked(2)){
-                    Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker,shape = RoundedCornerShape(5.dp)).padding(5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)){
+                    Row(modifier = Modifier
+                        .fillMaxWidth()
+                        .background(AppColors.menuDarker, shape = RoundedCornerShape(5.dp))
+                        .padding(5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)){
                         it.forEach { (key,value) ->
-                            Column(modifier = Modifier.weight(1f).background(AppColors.menuMuchDarker,shape = RoundedCornerShape(5.dp)).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally){
+                            Column(modifier = Modifier
+                                .weight(1f)
+                                .background(
+                                    AppColors.menuMuchDarker,
+                                    shape = RoundedCornerShape(5.dp)
+                                )
+                                .padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally){
                                 Text(key, fontWeight = FontWeight.Bold, color = AppColors.White, fontSize = 12.sp)
-                                Text(value, fontWeight = FontWeight.Bold, color = AppColors.White, fontSize = 12.sp)
+                                Text(text = "$value", fontWeight = FontWeight.Bold, color = AppColors.White, fontSize = 12.sp)
                             }
                         }
                     }
                 }
-                items(template.exercises){
-                    Column(modifier = Modifier.fillMaxWidth().padding(5.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(workout.template.exercises){
+                    Column(modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(5.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         StatisticsExerciseLayout(it)
                     }
                 }
@@ -154,15 +191,6 @@ fun StatisticsLayout(modifier: Modifier,template: Template,onExitSummary: () -> 
         }
     }
 }
-val workoutStatistics = mutableMapOf(
-    "DURATION" to "timeSpent",
-    "TOTAL EXERCISES" to "totalNumberOfExercises",
-    "SETS" to "TotalFinishedSets",
-    "TOTAL REPETITIONS" to "TotalRepetitionsDone",
-    "HEAVIEST WEIGHT" to "HighestWeightOfExercises",
-    "TOTAL CARRIED" to "TotalWeightCarried"
-
-)
 @Composable
 fun StatisticsExerciseLayout(exercise: Workout){
     Card(
@@ -215,22 +243,35 @@ fun StatisticsExerciseLayout(exercise: Workout){
                 Text("WEIGHT(kg)", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
                 Text("REPS", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
             }
-            exercise.sets.forEachIndexed { index,set ->
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceAround,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = "${index + 1}", color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
-                        Text(text = set.weight, color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
-                        Text(text = set.repetitions, color = AppColors.Black , fontSize = 15.sp , fontWeight = FontWeight.Bold)
+            Column() {
+                exercise.sets.forEachIndexed { index, set ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceAround,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "${index + 1}",
+                                color = AppColors.Black,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = set.weight,
+                                color = AppColors.Black,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = set.repetitions,
+                                color = AppColors.Black,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
         }
     }
-}

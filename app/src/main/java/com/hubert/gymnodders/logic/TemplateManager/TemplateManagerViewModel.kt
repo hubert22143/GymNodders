@@ -10,7 +10,9 @@ import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
 import com.hubert.gymnodders.logic.SetExercise.SetExercise
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.Template.TemplateEditor
+import com.hubert.gymnodders.logic.Workout.PerformedWorkout
 import com.hubert.gymnodders.logic.Workout.Workout
+import com.hubert.gymnodders.logic.WorkoutManager.WorkoutManagerViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -200,16 +202,22 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
         _uiState.update { it.copy(templates = it.templates - template) }
         saveTemplates()
     }
-    fun saveCurrentWorkout() : Template{
+    fun saveCurrentWorkout() : PerformedWorkout{
         //timer snapshot, to be sent further into history...
         val totalTimeSpent = _uiState.value.workoutDuration.uiState.value.totalTime
+        val currentTemplate = _uiState.value.currentlyStartingTemplate
 
-
-        val currentlySavedWorkout = _uiState.value.currentlyStartingTemplate
+        val currentlySavedWorkout = PerformedWorkout(
+            template = currentTemplate.copy(
+                exercises = currentTemplate.exercises.map { exercise ->
+                    exercise.copy(sets = exercise.sets.filter { it.isCompleted })
+                }
+            ),
+            workoutDuration = totalTimeSpent
+        )
         _uiState.update {
             it.workoutDuration.resetTimer()
             it.copy(
-                latestStartingTemplate = it.currentlyStartingTemplate,
                 currentlyStartingTemplate = Template(),
                 currentIndex = 0,
                 workoutStarted = false) }
@@ -217,4 +225,33 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
         timerJob = null
         return currentlySavedWorkout
     }
+    fun updateCurrentSetExerciseState(workout: Workout,setExercise: SetExercise){
+        _uiState.update {
+            val updatedSetExercise = TemplateEditor.toggleCompletedSet(_uiState.value.currentlyStartingTemplate,workout,setExercise)
+            it.copy(currentlyStartingTemplate = updatedSetExercise)
+        }
+    }
+    fun returnWorkoutPercentageProgress(finishedSets: Int, totalSets: Int) : Float{
+        return if(totalSets > 0) finishedSets.toFloat() / totalSets else 0f
+    }
+
+
+    fun getTotalAmountOfSets(template: Template) : Int{
+        return template.exercises.sumOf { it.sets.size}
+    }
+    fun getTotalAmountOfFinishedSets(template: Template) : Int{
+        return template.exercises.sumOf { it.sets.count { it.isCompleted } }
+    }
+    fun getTotalAmountOfTotalRepetitions(template: Template) : Int {
+        return template.exercises.sumOf {
+            it.sets.sumOf { it.repetitions.toInt() }
+        }
+    }
+    fun getHighestAmountOfWeightCarried(template: Template) : Int{
+        return template.exercises.flatMap { it.sets }.maxOf { it.weight.toInt() }
+    }
+    fun getTotalAmountLifted(template: Template) : Int{
+        return template.exercises.flatMap { it.sets }.sumOf { it.weight.toInt() }
+    }
+
 }

@@ -3,6 +3,7 @@ package com.hubert.gymnodders.logic.WorkoutManager
 import androidx.lifecycle.ViewModel
 import com.hubert.gymnodders.logic.DTO.WorkoutStorage
 import com.hubert.gymnodders.logic.Template.Template
+import com.hubert.gymnodders.logic.Workout.PerformedWorkout
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -14,17 +15,18 @@ class WorkoutManagerViewModel(private val workoutsStorage: WorkoutStorage) : Vie
     init{
         loadSavedTemplates()
     }
-    fun saveFinishedTemplate(template: Template){
+    fun saveFinishedTemplate(template: PerformedWorkout){
         _uiState.update {
             val updatedTemplateList = it.finishedWorkouts.plus(template)
             workoutsStorage.saveTemplates(updatedTemplateList)
-            it.copy(finishedWorkouts = updatedTemplateList)
+            it.copy(finishedWorkouts = updatedTemplateList, latestPerformedWorkout = template)
         }
     }
     fun loadSavedTemplates(){
         _uiState.update {
             val loadedTemplates = workoutsStorage.loadTemplates()
-            it.copy(finishedWorkouts = loadedTemplates)
+            val updatedList = it.finishedWorkouts.plus(loadedTemplates)
+            it.copy(finishedWorkouts = updatedList, latestPerformedWorkout = updatedList.last())
         }
     }
 }

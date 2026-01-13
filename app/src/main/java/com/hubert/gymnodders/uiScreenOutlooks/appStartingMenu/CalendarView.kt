@@ -26,19 +26,9 @@ import com.hubert.gymnodders.logic.Calendar.CalendarViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
 
 @RequiresApi(Build.VERSION_CODES.O)
-@Preview
-@Composable
-fun PreviewMyLayout(){
-    WeekLayout()
-
-}
-
-
-
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun WeekLayout(
-               viewModel: CalendarViewModel = viewModel()
+               viewModel: CalendarViewModel
 ) {
     val state by viewModel.calendarState.collectAsState()
     Column(

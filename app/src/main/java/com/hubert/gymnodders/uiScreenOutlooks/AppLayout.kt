@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hubert.gymnodders.logic.Calendar.CalendarViewModel
 import com.hubert.gymnodders.logic.DTO.WorkoutStorage
 import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
 import com.hubert.gymnodders.logic.Navigation.NavigationType
@@ -46,6 +47,7 @@ fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel
             WorkoutStorage(context)
         )
     )
+    val currentCalendarInstance : CalendarViewModel = viewModel()
 
     Scaffold(bottomBar = {
         if(showBottomBar) {
@@ -58,9 +60,8 @@ fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel
     ) {
         innerPadding ->
         when(uiState.value.selectedType){
-            NavigationType.HOME -> MenuLayout(modifier = Modifier.background(color = AppColors.homeTopMenu).padding(innerPadding),
-                currentNavModel = viewModel)
-            NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding), workoutList = workoutStorage)
+            NavigationType.HOME -> MenuLayout(modifier = Modifier.background(color = AppColors.homeTopMenu).padding(innerPadding), currentNavModel = viewModel, calendar = currentCalendarInstance )
+            NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding), workoutList = workoutStorage, calendar = currentCalendarInstance)
             NavigationType.WORKOUTS -> ExerciseMenuInitial(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
             NavigationType.ROUTINE ->
                 RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding),currentNavModel = viewModel,workoutStorage = workoutStorage)

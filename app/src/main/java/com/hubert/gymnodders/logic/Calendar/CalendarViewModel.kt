@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.Month
+import java.time.Year.isLeap
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters.previousOrSame
 import java.util.Locale
@@ -21,6 +24,7 @@ class CalendarViewModel : ViewModel() {
 
     init{
         getCurrentWeekData()
+        getCurrentYearData()
     }
     private fun getCurrentWeekData(){
         val today = LocalDate.now()
@@ -36,4 +40,34 @@ class CalendarViewModel : ViewModel() {
             currentAbbreviatedWeek = namesList
         )
     }
+
+    private fun getCurrentYearData(){
+        val today = LocalDate.now()
+        val currentYear = today.year
+        val isLeap = isLeap(currentYear.toLong())
+        fun buildYearInfo() : YearInfo {
+            val monthList = Month.entries.map { month ->
+                MonthInfo(
+                    name = month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                    daysCount = month.length(isLeap),
+                    monthValue = month.value
+                )
+            }
+            return YearInfo(
+                year = currentYear,
+                currentMonth = today.monthValue,
+                months = monthList
+            )
+        }
+
+
+        _calendarState.update {
+            it.copy(
+                year = buildYearInfo(),
+            )
+        }
+
+
+    }
+
 }

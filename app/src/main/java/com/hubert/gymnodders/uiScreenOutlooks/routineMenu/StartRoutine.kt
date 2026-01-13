@@ -32,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -101,6 +102,11 @@ fun StartRoutine(currentTemplate: TemplateManagerViewModel,
                             onWeightChange = {newWeight,set -> currentTemplate.updateWeight(currentManager.currentlyStartingTemplate.exercises[pageIndex],newWeight,set)},
                             onRemoveSet = {currentTemplate.removeLastSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])},
                             onAddSet = {currentTemplate.addSet(currentManager.currentlyStartingTemplate.exercises[pageIndex])},
+                            onCompleteSet = {},
+                            onStateChange = {currentState ->
+                                currentTemplate.updateCurrentSetExerciseState(currentManager.currentlyStartingTemplate.exercises[pageIndex],currentState)
+
+                            },
                             exercisesLeft = currentManager.currentlyStartingTemplate.exercises.size - pageIndex,
                             getCurrentTime = {timerState.totalTime}
                 )
@@ -176,11 +182,13 @@ fun mainContent(modifier: Modifier, exercise: Workout,
                 onRepetitionsChange: (String, SetExercise) -> Unit,
                 onAddSet: () -> Unit,
                 onRemoveSet: () -> Unit,
+                onCompleteSet: () -> Unit,
+                onStateChange: (SetExercise) -> Unit,
                 exercisesLeft: Int,
                 getCurrentTime: () -> String){
     Column(modifier = modifier.fillMaxSize()) {
         displayRoutineData(exercise, exercisesLeft,getCurrentTime)
-        displayExerciseData(exercise, onWeightChange = onWeightChange, onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet)
+        displayExerciseData(exercise, onWeightChange = onWeightChange, onRepetitionsChange = onRepetitionsChange, onAddSet = onAddSet, onRemoveSet = onRemoveSet, onCompleteSet = onCompleteSet,onStateChange = onStateChange)
     }
 }
 @Composable
@@ -210,7 +218,9 @@ fun displayExerciseData(currentExercise: Workout,
                         onWeightChange: (String, SetExercise) -> Unit,
                         onRepetitionsChange: (String, SetExercise) -> Unit,
                         onAddSet: () -> Unit,
-                        onRemoveSet: () -> Unit){
+                        onRemoveSet: () -> Unit,
+                        onCompleteSet: () -> Unit,
+                        onStateChange: (SetExercise) -> Unit){
     Column(modifier = Modifier.fillMaxWidth().padding(20.dp)){
         displayCurrentExerciseInfo(currentExercise)
         Spacer(modifier = Modifier.height(30.dp))
@@ -218,7 +228,10 @@ fun displayExerciseData(currentExercise: Workout,
             onWeightChange = onWeightChange,
             onRepetitionsChange = onRepetitionsChange,
             onAddSet = onAddSet,
-            onRemoveSet = onRemoveSet)
+            onRemoveSet = onRemoveSet,
+            onCompleteSet = onCompleteSet,
+            onStateChange = onStateChange
+            )
     }
 }
 @Composable
@@ -246,7 +259,9 @@ fun displayCurrentExerciseInfo(currentExercise: Workout){
 fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String, SetExercise) -> Unit,
                                onRepetitionsChange: (String, SetExercise) -> Unit,
                                onRemoveSet: () -> Unit,
-                               onAddSet: () -> Unit){
+                               onAddSet: () -> Unit,
+                               onCompleteSet: () -> Unit,
+                               onStateChange: (SetExercise) -> Unit){
         Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).padding(15.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 "SET",
@@ -255,7 +270,7 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
                 fontFamily = FontFamily.Serif
             )
             Text(
-                "PREVIOUS",
+                "PB",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Serif
@@ -276,7 +291,7 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
     LazyColumn(modifier = Modifier.fillMaxWidth().height(300.dp)) {
         itemsIndexed(currentExercise.sets,key = {_,item -> item.id}){index,item ->
             Row(
-                modifier = Modifier.fillMaxWidth().background(if(item.weight=="") AppColors.globalLightBlue else AppColors.menuDarker),
+                modifier = Modifier.fillMaxWidth().background(if(item.isCompleted) AppColors.menuDarker else AppColors.menuNoticeablyDarker),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -300,6 +315,8 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
                     val repsRegex = Regex("^\\d{0,4}$")
                     if (newRepetitons.matches(repsRegex))
                         onRepetitionsChange(newRepetitons, item) }, modifier = Modifier.weight(1f))
+                checkBoxInput(modifier = Modifier.weight(1f), item = item,onStateChange = onStateChange)
+
             }
         }
     }
@@ -307,8 +324,17 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
         displayCurrentExerciseOptions(
             onRemoveSet = onRemoveSet,
             onAddSet = onAddSet,
+            onCompleteSet = onCompleteSet,
             modifier = Modifier.align(Alignment.BottomCenter))
     }
+}
+@Composable
+fun checkBoxInput(modifier: Modifier,item: SetExercise,onStateChange: (SetExercise) -> Unit){
+    Checkbox(
+        modifier = modifier,
+        checked = item.isCompleted,
+        onCheckedChange = {onStateChange(item)}
+    )
 }
 @Composable
 fun newInput(modifier: Modifier = Modifier,
@@ -366,7 +392,7 @@ fun repetitionsInput(value: String,onValueChange: (String) -> Unit,modifier: Mod
     placeholder = "0"
 )
 @Composable
-fun displayCurrentExerciseOptions(onRemoveSet: () -> Unit,onAddSet: () -> Unit,modifier: Modifier){
+fun displayCurrentExerciseOptions(onRemoveSet: () -> Unit,onAddSet: () -> Unit,onCompleteSet: () -> Unit,modifier: Modifier){
     Row(modifier = modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceAround){
         Button(shape = RectangleShape, colors = ButtonColors(
             containerColor = AppColors.Red,
@@ -385,7 +411,6 @@ fun displayCurrentExerciseOptions(onRemoveSet: () -> Unit,onAddSet: () -> Unit,m
             onClick = onAddSet) {
             Text("Add Set", fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
-
     }
 }
 @Composable
