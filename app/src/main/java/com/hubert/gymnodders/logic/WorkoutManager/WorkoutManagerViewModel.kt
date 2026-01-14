@@ -26,7 +26,7 @@ class WorkoutManagerViewModel(private val workoutsStorage: WorkoutStorage) : Vie
         _uiState.update {
             val loadedTemplates = workoutsStorage.loadTemplates()
             val updatedList = it.finishedWorkouts.plus(loadedTemplates)
-            it.copy(finishedWorkouts = updatedList, latestPerformedWorkout = updatedList.last())
+            it.copy(finishedWorkouts = updatedList, latestPerformedWorkout = updatedList.lastOrNull())
         }
     }
 }

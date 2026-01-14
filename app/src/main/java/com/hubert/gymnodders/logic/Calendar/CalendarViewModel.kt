@@ -40,7 +40,6 @@ class CalendarViewModel : ViewModel() {
             currentAbbreviatedWeek = namesList
         )
     }
-
     private fun getCurrentYearData(){
         val today = LocalDate.now()
         val currentYear = today.year
@@ -60,14 +59,10 @@ class CalendarViewModel : ViewModel() {
             )
         }
 
-
         _calendarState.update {
             it.copy(
                 year = buildYearInfo(),
             )
         }
-
-
     }
-
 }

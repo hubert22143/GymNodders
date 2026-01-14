@@ -41,154 +41,184 @@ import com.hubert.gymnodders.logic.Workout.PerformedWorkout
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
 
-@SuppressLint("ViewModelConstructorInComposable")
-@Preview
-@Composable
-fun PreviewStatisticsLayout(){
-    StatisticsLayout(Modifier, TemplateManagerViewModel(storage = TemplateStorage(context = LocalContext.current)),PerformedWorkout(),{})
-}
-
 
 @Composable
-fun StatisticsLayout(modifier: Modifier, viewModel: TemplateManagerViewModel, workout: PerformedWorkout, onExitSummary: () -> Unit){
-    val workoutStatistics = mutableMapOf(
-        "DURATION" to workout.workoutDuration,
-        "TOTAL EXERCISES" to workout.template.exercises.size,
-        "SETS" to viewModel.getTotalAmountOfFinishedSets(workout.template),
-        "TOTAL REPETITIONS" to viewModel.getTotalAmountOfTotalRepetitions(workout.template),
-        "HEAVIEST WEIGHT" to viewModel.getHighestAmountOfWeightCarried(workout.template),
-        "TOTAL CARRIED" to viewModel.getTotalAmountLifted(workout.template)
-    )
-    val totalSets = viewModel.getTotalAmountOfSets(workout.template)
-    val totalFinishedSets = viewModel.getTotalAmountOfFinishedSets(workout.template)
-    val progress = viewModel.returnWorkoutPercentageProgress(totalFinishedSets,totalSets)
-    Box(modifier = modifier
-        .fillMaxSize()
-        .background(AppColors.globalLightBlue)) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Box(modifier = Modifier.fillMaxWidth()){
-                Text("Workout Summary", modifier = Modifier.align(alignment = Alignment.Center), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = AppColors.White)
-                IconButton(onClick = {onExitSummary()}, modifier = Modifier.align(alignment = Alignment.CenterEnd)){
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Default.ExitToApp,
-                        tint = AppColors.White,
-                        contentDescription = "Exit the Workout Summary"
-                    )
-                }
-            }
-            LazyColumn(modifier = Modifier.padding(5.dp)) {
-                item {
+fun StatisticsLayout(modifier: Modifier, viewModel: TemplateManagerViewModel, workout: PerformedWorkout?, onExitSummary: () -> Unit){
+    if (workout != null) {
+        val workoutStatistics = mutableMapOf(
+            "DURATION" to workout.workoutDuration,
+            "TOTAL EXERCISES" to workout.template.exercises.size,
+            "SETS" to viewModel.getTotalAmountOfFinishedSets(workout.template),
+            "TOTAL REPETITIONS" to viewModel.getTotalAmountOfTotalRepetitions(workout.template),
+            "HEAVIEST WEIGHT" to viewModel.getHighestAmountOfWeightCarried(workout.template),
+            "TOTAL CARRIED" to viewModel.getTotalAmountLifted(workout.template)
+        )
+        val totalSets = viewModel.getTotalAmountOfSets(workout.template)
+        val totalFinishedSets = viewModel.getTotalAmountOfFinishedSets(workout.template)
+        val progress = viewModel.returnWorkoutPercentageProgress(totalFinishedSets, totalSets)
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(AppColors.globalLightBlue)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Box(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "Workout Data",
-                        color = AppColors.White,
+                        "Workout Summary",
+                        modifier = Modifier.align(alignment = Alignment.Center),
+                        fontSize = 23.sp,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        modifier = Modifier.padding(5.dp)
+                        color = AppColors.White
                     )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(5.dp)
-                            .background(AppColors.menuDarker, shape = RoundedCornerShape(10.dp))
+                    IconButton(
+                        onClick = { onExitSummary() },
+                        modifier = Modifier.align(alignment = Alignment.CenterEnd)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                workout.template.name,
-                                color = AppColors.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            Column() {
-                                Text(
-                                    "Date: ${workout.date}",
-                                    color = AppColors.White,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            Column() {
-                                Text(
-                                    "...",
-                                    color = AppColors.White,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-
-                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Default.ExitToApp,
+                            tint = AppColors.White,
+                            contentDescription = "Exit the Workout Summary"
+                        )
                     }
                 }
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(5.dp)
-                            .background(AppColors.menuDarker, shape = RoundedCornerShape(10.dp))
-                            .border(1.dp, AppColors.Gray, shape = RoundedCornerShape(10.dp))
-                            .padding(15.dp)
-                    ) {
+                LazyColumn(modifier = Modifier.padding(5.dp)) {
+                    item {
                         Text(
-                            "Completed percentage of workout",
+                            "Workout Data",
                             color = AppColors.White,
-                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .align(alignment = Alignment.TopStart)
-                                .padding(5.dp)
+                            fontSize = 15.sp,
+                            modifier = Modifier.padding(5.dp)
                         )
-                        Text(
-                            "Percentage ${progress*100}" + "%",
-                            color = AppColors.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .align(alignment = Alignment.BottomEnd)
-                                .padding(5.dp)
-                        )
-                        LinearProgressIndicator(
-                            progress = { progress },
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(5.dp)
-                                .align(alignment = Alignment.BottomCenter),
-                            color = AppColors.Green,
-                            trackColor = AppColors.Green.copy(alpha = 0.2f)
-                        )
-                    }
-                }
-                items(workoutStatistics.toList().chunked(2)){
-                    Row(modifier = Modifier
-                        .fillMaxWidth()
-                        .background(AppColors.menuDarker, shape = RoundedCornerShape(5.dp))
-                        .padding(5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)){
-                        it.forEach { (key,value) ->
-                            Column(modifier = Modifier
-                                .weight(1f)
-                                .background(
-                                    AppColors.menuMuchDarker,
-                                    shape = RoundedCornerShape(5.dp)
+                                .padding(5.dp)
+                                .background(AppColors.menuDarker, shape = RoundedCornerShape(10.dp))
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    workout.template.name,
+                                    color = AppColors.White,
+                                    fontWeight = FontWeight.Bold
                                 )
-                                .padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally){
-                                Text(key, fontWeight = FontWeight.Bold, color = AppColors.White, fontSize = 12.sp)
-                                Text(text = "$value", fontWeight = FontWeight.Bold, color = AppColors.White, fontSize = 12.sp)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                Column() {
+                                    Text(
+                                        "Date: ${workout.date}",
+                                        color = AppColors.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Column() {
+                                    Text(
+                                        "...",
+                                        color = AppColors.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
                             }
                         }
                     }
-                }
-                items(workout.template.exercises){
-                    Column(modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(5.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatisticsExerciseLayout(it)
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(5.dp)
+                                .background(AppColors.menuDarker, shape = RoundedCornerShape(10.dp))
+                                .border(1.dp, AppColors.Gray, shape = RoundedCornerShape(10.dp))
+                                .padding(15.dp)
+                        ) {
+                            Text(
+                                "Completed percentage of workout",
+                                color = AppColors.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .align(alignment = Alignment.TopStart)
+                                    .padding(5.dp)
+                            )
+                            Text(
+                                "Percentage ${progress * 100}" + "%",
+                                color = AppColors.White,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .align(alignment = Alignment.BottomEnd)
+                                    .padding(5.dp)
+                            )
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .align(alignment = Alignment.BottomCenter),
+                                color = AppColors.Green,
+                                trackColor = AppColors.Green.copy(alpha = 0.2f)
+                            )
+                        }
+                    }
+                    items(workoutStatistics.toList().chunked(2)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(AppColors.menuDarker, shape = RoundedCornerShape(5.dp))
+                                .padding(5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            it.forEach { (key, value) ->
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .background(
+                                            AppColors.menuMuchDarker,
+                                            shape = RoundedCornerShape(5.dp)
+                                        )
+                                        .padding(5.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        key,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AppColors.White,
+                                        fontSize = 12.sp
+                                    )
+                                    Text(
+                                        text = "$value",
+                                        fontWeight = FontWeight.Bold,
+                                        color = AppColors.White,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    items(workout.template.exercises) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(5.dp), verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            StatisticsExerciseLayout(it)
+                        }
                     }
                 }
             }
         }
+    } else{
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("No workout data available", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
     }
 }
 @Composable

@@ -21,5 +21,6 @@ data class CalendarModel(
     val currentWeek: List<Int>,
     val currentAbbreviatedWeek: List<String>,
 
-    val year: YearInfo = YearInfo()
+    val year: YearInfo = YearInfo(),
+    val yearHistory: List<YearInfo> = emptyList()
 )

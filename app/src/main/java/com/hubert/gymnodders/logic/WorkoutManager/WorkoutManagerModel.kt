@@ -5,5 +5,5 @@ import com.hubert.gymnodders.logic.Workout.PerformedWorkout
 
 data class WorkoutManagerModel(
     val finishedWorkouts: List<PerformedWorkout> = emptyList(),
-    val latestPerformedWorkout: PerformedWorkout = PerformedWorkout()
+    val latestPerformedWorkout: PerformedWorkout? = null
 )

@@ -64,7 +64,9 @@ fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel
             NavigationType.HISTORY -> HistoryMenuInitializer(modifier = Modifier.background(AppColors.globalLightBlue).padding(innerPadding), workoutList = workoutStorage, calendar = currentCalendarInstance)
             NavigationType.WORKOUTS -> ExerciseMenuInitial(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding))
             NavigationType.ROUTINE ->
-                RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding),currentNavModel = viewModel,workoutStorage = workoutStorage)
+                RoutineMenu(modifier = Modifier.background(color = AppColors.globalLightBlue).padding(innerPadding),
+                    currentNavModel = viewModel,
+                    workoutStorage = workoutStorage)
         }
     }
 }
