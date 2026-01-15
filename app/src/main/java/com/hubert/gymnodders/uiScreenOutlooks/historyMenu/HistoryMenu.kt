@@ -1,5 +1,6 @@
 package com.hubert.gymnodders.uiScreenOutlooks.historyMenu
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AppBarColumn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,7 +63,7 @@ fun HistoryMenuInitializer(modifier: Modifier,workoutList: WorkoutManagerViewMod
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center){
             Text("History", fontSize = 32.sp, fontWeight = FontWeight.Bold,color = AppColors.White,modifier = Modifier.padding(5.dp))
             HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 3.dp,color = AppColors.menuDarker)
-            DisplayCalendarGrid(currentYearCalendar.year.year,currentMonth,currentYearCalendar.year.months)
+            DisplayCalendarGrid(currentYearCalendar.year.year,currentMonth,currentYearCalendar.year.months,currentYearCalendar.yearHistory)
         }
     }
 }
@@ -68,22 +71,24 @@ fun HistoryMenuInitializer(modifier: Modifier,workoutList: WorkoutManagerViewMod
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DisplayCalendarGrid(currentYear: Int,currentMonth: MonthInfo?,listOfMonths: List<MonthInfo>){
+fun DisplayCalendarGrid(currentYear: Int,currentMonth: MonthInfo?,listOfMonths: List<MonthInfo>,listOfYears: List<YearInfo>){
     var expandedMonth by remember{ mutableStateOf(false) }
     var expandedYear by remember{ mutableStateOf(false) }
     var selectedYear by remember { mutableStateOf(currentYear) }
     var selectedMonth by remember { mutableStateOf(currentMonth) }
 
     Column(modifier = Modifier.fillMaxWidth()){
-        Text("Calendar", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SelectCurrentYear(
+                modifier = Modifier.weight(1f),
                 expandedYear = expandedYear,
                 onExpandChange = {expandedYear = it},
                 onChangeYear = {selectedYear = it.year},
-                {},{}
+                listOfYears = listOfYears,
+                currentYear = currentYear
             )
             SelectCurrentMonth(
+                modifier = Modifier.weight(1f),
                 expanded = expandedMonth,
                 onExpandChange = {expandedMonth = it},
                 onChangeMonth = {selectedMonth = it},
@@ -96,28 +101,51 @@ fun DisplayCalendarGrid(currentYear: Int,currentMonth: MonthInfo?,listOfMonths: 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectCurrentYear(expandedYear: Boolean, onExpandChange: (Boolean) -> Unit, onChangeYear: (YearInfo) -> Unit, listOfYears: List<YearInfo>,currentYear: Int){
-    Column(){
+fun SelectCurrentYear(modifier: Modifier = Modifier,expandedYear: Boolean, onExpandChange: (Boolean) -> Unit, onChangeYear: (YearInfo) -> Unit, listOfYears: List<YearInfo>,currentYear: Int){
+    Column(modifier = modifier){
         ExposedDropdownMenuBox(expanded = expandedYear, onExpandedChange = onExpandChange) {
             TextField(
                 value = "$currentYear",
                 onValueChange = {},
                 label = {
                     Text(
-                        "Current Month",
+                        "Current Year",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 },
                 readOnly = true,
-                modifier = Modifier.menuAnchor()
+                modifier = Modifier.menuAnchor(),
+                colors = ExposedDropdownMenuDefaults.textFieldColors(
+                    focusedContainerColor = AppColors.menuDarker,
+                    unfocusedContainerColor = AppColors.menuDarker,
+
+                    focusedIndicatorColor = AppColors.Transparent,
+                    unfocusedIndicatorColor = AppColors.Transparent,
+
+                    focusedLabelColor = AppColors.Gray,
+                    unfocusedLabelColor = AppColors.Gray
+                ),
+                textStyle = TextStyle(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.White
+                )
             )
-            DropdownMenu(expanded = expandedYear, onDismissRequest = { onExpandChange(false) }) {
-                LazyVerticalGrid(columns = GridCells.Fixed(3)){
-                    items(listOfYears){year ->
-                        Box(modifier = Modifier.padding(8.dp).clickable(onClick = {onChangeYear(year); onExpandChange(false)})){
-                            Text("${year.year}", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+            DropdownMenu(expanded = expandedYear, onDismissRequest = { onExpandChange(false)},modifier = Modifier.background(color = AppColors.menuNoticeablyDarker), border = BorderStroke(0.dp,color = AppColors.Transparent)) {
+                Column(modifier = Modifier.padding(8.dp)) {
+                    listOfYears.chunked(3).forEach { rowOfYears ->
+                        Row(modifier = Modifier.background(color = AppColors.globalLightBlue)){
+                            rowOfYears.forEach {
+                                Box(modifier = Modifier.weight(1f).clickable{onChangeYear(it);onExpandChange(false)}.padding(8.dp), contentAlignment = Alignment.Center){
+                                    Text("${it.year}", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            repeat(3 - rowOfYears.size){
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
+                    }
                 }
             }
         }
@@ -126,52 +154,54 @@ fun SelectCurrentYear(expandedYear: Boolean, onExpandChange: (Boolean) -> Unit, 
 }
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun SelectCurrentMonth(expanded: Boolean, onExpandChange: (Boolean) -> Unit, onChangeMonth: (MonthInfo) -> Unit, listOfMonths: List<MonthInfo>, selectedMonth: MonthInfo?){
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = {value -> onExpandChange(value)},
-        modifier = Modifier.width(IntrinsicSize.Min).background(color = AppColors.menuDarker)
-    ) {
-        TextField(
-            value = selectedMonth?.name ?: "",
-            onValueChange = {}, readOnly = true,
-            label = {
-                Text(
-                    "Current Month",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+fun SelectCurrentMonth(modifier: Modifier = Modifier,expanded: Boolean, onExpandChange: (Boolean) -> Unit, onChangeMonth: (MonthInfo) -> Unit, listOfMonths: List<MonthInfo>, selectedMonth: MonthInfo?){
+    Box(modifier = modifier) {
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { value -> onExpandChange(value) },
+            modifier = Modifier.background(color = AppColors.menuDarker)
+        ) {
+            TextField(
+                value = selectedMonth?.name ?: "",
+                onValueChange = {}, readOnly = true,
+                label = {
+                    Text(
+                        "Current Month",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier.menuAnchor(),
+                textStyle = TextStyle(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.White
+                ),
+                colors = ExposedDropdownMenuDefaults.textFieldColors(
+                    focusedContainerColor = AppColors.menuDarker,
+                    unfocusedContainerColor = AppColors.menuDarker,
+
+                    focusedIndicatorColor = AppColors.Transparent,
+                    unfocusedIndicatorColor = AppColors.Transparent,
+
+                    focusedLabelColor = AppColors.Gray,
+                    unfocusedLabelColor = AppColors.Gray
                 )
-            },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor(),
-            textStyle = TextStyle(
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = AppColors.White
-            ),
-            colors = ExposedDropdownMenuDefaults.textFieldColors(
-                focusedContainerColor = AppColors.menuDarker,
-                unfocusedContainerColor = AppColors.menuDarker,
-
-                focusedIndicatorColor = AppColors.Transparent,
-                unfocusedIndicatorColor = AppColors.Transparent,
-
-                focusedLabelColor = AppColors.Gray,
-                unfocusedLabelColor = AppColors.Gray
             )
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onExpandChange(false) }) {
-            listOfMonths.forEach { option ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            option.name,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
-                    onClick = { onChangeMonth(option); onExpandChange(false)}
-                )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onExpandChange(false) }) {
+                listOfMonths.forEach { option ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                option.name,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        onClick = { onChangeMonth(option); onExpandChange(false) }
+                    )
+                }
             }
         }
     }

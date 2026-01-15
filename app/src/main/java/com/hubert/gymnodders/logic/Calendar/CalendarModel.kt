@@ -11,8 +11,13 @@ data class YearInfo(
 
 data class MonthInfo(
     val name: String = "",
+    val dayList: List<DayInfo> = emptyList(),
     val daysCount: Int = 0,
     val monthValue: Int = 0
+)
+data class DayInfo(
+    val dayName: String = "",
+    val dayNumber: Int = 0
 )
 
 data class CalendarModel(

@@ -46,9 +46,19 @@ class CalendarViewModel : ViewModel() {
         val isLeap = isLeap(currentYear.toLong())
         fun buildYearInfo() : YearInfo {
             val monthList = Month.entries.map { month ->
+                val daysInMonth = month.length(isLeap)
+
+                val dayList = (1..daysInMonth).map {
+                    val date = LocalDate.of(currentYear,month,it)
+                    DayInfo(
+                        dayName = date.dayOfWeek.getDisplayName(TextStyle.SHORT,Locale.getDefault()),
+                        dayNumber = it
+                    )
+                }
                 MonthInfo(
                     name = month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
-                    daysCount = month.length(isLeap),
+                    dayList = dayList,
+                    daysCount = daysInMonth,
                     monthValue = month.value
                 )
             }
@@ -57,6 +67,16 @@ class CalendarViewModel : ViewModel() {
                 currentMonth = today.monthValue,
                 months = monthList
             )
+        }
+        val currentBuiltYear = buildYearInfo()
+        if(_calendarState.value.yearHistory.any{it.year == currentBuiltYear.year}){
+            return;
+        }else{
+            _calendarState.update {
+                it.copy(
+                    yearHistory = it.yearHistory + currentBuiltYear
+                )
+            }
         }
 
         _calendarState.update {
