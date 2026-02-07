@@ -40,6 +40,7 @@ import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.Template.TemplateEditor
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.Dimens
 
 
 @Composable
@@ -49,46 +50,46 @@ fun AddRoutineLayout(
     onBackClick: () -> Unit,
     onSave: (Template) -> Unit,
     viewModel : TemplateManagerViewModel
-    ) {
+) {
     val uiState = viewModel.uiState.collectAsState()
-        Column(modifier.fillMaxSize().background(AppColors.globalLightBlue)){
+    Column(modifier.fillMaxSize().background(AppColors.background)) {
         Row(
-            modifier = Modifier.padding(12.dp).fillMaxWidth(),
+            modifier = Modifier
+                .padding(Dimens.spaceMd)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-
             IconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color.White,
-                    modifier = Modifier.size(32.dp)
+                    tint = AppColors.textPrimary,
+                    modifier = Modifier.size(Dimens.iconLg)
                 )
             }
 
-            Text("Routine Template",
-                fontSize = 23.sp,
+            Text(
+                "Routine Template",
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = AppColors.DarkWhite
+                color = AppColors.textPrimary
             )
 
             Button(
                 onClick = { onSave(uiState.value.activeDraft) },
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(Dimens.radiusSm),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Green,
-                    contentColor = AppColors.DarkWhite,
-                    disabledContainerColor = AppColors.Green,
-                    disabledContentColor = AppColors.DarkWhite
+                    containerColor = AppColors.primary,
+                    contentColor = AppColors.textPrimary,
+                    disabledContainerColor = AppColors.primary.copy(alpha = 0.6f),
+                    disabledContentColor = AppColors.textPrimary
                 )
             ) {
                 Text(
                     text = "SAVE",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
-                    color = AppColors.DarkWhite
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -115,24 +116,24 @@ fun AddRoutineLayout(
 
 
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-        ) {
-            Row(modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically){
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Dimens.spaceMd),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+            ) {
                 Icon(
                     imageVector = Icons.Default.AccessTime,
                     contentDescription = "Routine days active",
-                    modifier = Modifier
-                        .size(28.dp)
+                    modifier = Modifier.size(Dimens.iconMd),
+                    tint = AppColors.textMuted
                 )
-
                 Text(
-                    modifier = Modifier.padding(start = 4.dp),
                     text = "Select Days",
-                    color = AppColors.DarkWhite,
-                    fontSize = 25.sp,
+                    color = AppColors.textPrimary,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -140,23 +141,23 @@ fun AddRoutineLayout(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(horizontal = Dimens.spaceMd),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spaceXs)
             ) {
                 TemplateEditor.FULL_DAYS_OF_WEEK.forEach { day ->
                     val isSelected = uiState.value.activeDraft.daysActive.contains(day)
                     Text(
                         text = day,
-                        fontSize = 14.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSelected) AppColors.GrayDark else AppColors.DarkWhite,
+                        color = if (isSelected) AppColors.surfaceDark else AppColors.textSecondary,
                         modifier = Modifier
                             .background(
-                                if (isSelected) AppColors.lightGray
-                                else AppColors.GrayDark,
+                                if (isSelected) AppColors.primary else AppColors.neutral500,
+                                RoundedCornerShape(Dimens.radiusSm)
                             )
-                            .clickable { viewModel.updateDaysActive(day)}
-                            .padding(8.dp)
+                            .clickable { viewModel.updateDaysActive(day) }
+                            .padding(horizontal = Dimens.spaceSm, vertical = Dimens.spaceSm)
                     )
                 }
             }
@@ -165,64 +166,59 @@ fun AddRoutineLayout(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(Dimens.spaceMd)
                 .weight(1f)
         ) {
-
             Text(
-                text = "Exercises:",
-                color = AppColors.DarkWhite,
-                fontSize = 24.sp,
+                text = "Exercises",
+                color = AppColors.textPrimary,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
+                modifier = Modifier.padding(bottom = Dimens.spaceMd)
             )
 
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp)
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
             ) {
-                items(uiState.value.activeDraft.exercises, key = {it.id}){ exercise ->
-                    ExerciseLayout(exercise = exercise,
-                        onUpdateWeight = {newValue,setExercise -> viewModel.updateWeight(exercise,newValue,setExercise)},
-                        onUpdateRepetitions = {newValue,setExercise -> viewModel.updateRepetitions(exercise,newValue,setExercise)},
-                        onRemoveSet = {viewModel.removeSet(exercise,it)},
-                        onAddSet = { viewModel.addSet(exercise)})
+                items(uiState.value.activeDraft.exercises, key = { it.id }) { exercise ->
+                    ExerciseLayout(
+                        exercise = exercise,
+                        onUpdateWeight = { newValue, setExercise -> viewModel.updateWeight(exercise, newValue, setExercise) },
+                        onUpdateRepetitions = { newValue, setExercise -> viewModel.updateRepetitions(exercise, newValue, setExercise) },
+                        onRemoveSet = { viewModel.removeSet(exercise, it) },
+                        onAddSet = { viewModel.addSet(exercise) }
+                    )
                 }
             }
         }
         Surface(
             modifier = Modifier
                 .align(Alignment.End)
-                .padding(12.dp)
-                .clickable {addExercise() },
-            color = AppColors.Green,
-            shape = RoundedCornerShape(50.dp)
+                .padding(Dimens.spaceMd)
+                .clickable { addExercise() },
+            color = AppColors.primary,
+            shape = RoundedCornerShape(Dimens.radiusFull)
         ) {
             Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceMd),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
             ) {
                 Text(
                     text = "Add Exercise",
-                    fontSize = 18.sp,
-                    color = Color.White,
+                    fontSize = 14.sp,
+                    color = AppColors.textPrimary,
                     fontWeight = FontWeight.Bold
                 )
-
                 Icon(
                     imageVector = ImageVector.vectorResource(id = R.drawable.add),
                     contentDescription = "Add Exercise",
-                    tint = Color.White,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .padding(start = 4.dp)
+                    tint = AppColors.textPrimary,
+                    modifier = Modifier.size(Dimens.iconSm)
                 )
             }
         }
-
     }
 }
 

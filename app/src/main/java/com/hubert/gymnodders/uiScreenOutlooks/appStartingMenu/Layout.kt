@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.Calendar.CalendarViewModel
 import com.hubert.gymnodders.logic.Navigation.CurrentInstanceViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.Dimens
 
 
 enum class HomeNavigation{
@@ -66,40 +67,55 @@ fun MenuLayout(modifier: Modifier = Modifier,currentNavModel : CurrentInstanceVi
 }
 @Composable
 fun TopMenuLayout(onSettingsClick: () -> Unit){
-    Row(verticalAlignment = Alignment.Top,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth().background(AppColors.homeTopMenu).statusBarsPadding()) {
-        IconButton(onClick = {},
-                   modifier = Modifier.size(45.dp)) {
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(AppColors.topBar)
+            .statusBarsPadding()
+            .padding(horizontal = Dimens.spaceSm)
+    ) {
+        IconButton(
+            onClick = {},
+            modifier = Modifier.size(Dimens.iconXl)
+        ) {
             Icon(
                 imageVector = Icons.Filled.Notifications,
-                contentDescription = "AppImage",
-                tint = AppColors.White,
-                modifier = Modifier.size(35.dp)
+                contentDescription = "Notifications",
+                tint = AppColors.textPrimary,
+                modifier = Modifier.size(Dimens.iconMd)
             )
         }
-        IconButton(onClick = {onSettingsClick()}) {
+        IconButton(onClick = { onSettingsClick() }) {
             Icon(
                 imageVector = Icons.Filled.Menu,
-                tint = AppColors.White,
-                contentDescription = "ChangeLayoutOptions->?"
+                tint = AppColors.textPrimary,
+                modifier = Modifier.size(Dimens.iconMd),
+                contentDescription = "Settings menu"
             )
         }
-
     }
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MiddleMenuLayout(modifier: Modifier, calendar: CalendarViewModel){
-    Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally){
-        WeekLayout(viewModel = calendar )
-        Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+    Column(
+        modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ){
+        WeekLayout(viewModel = calendar)
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
             Text(
                 "Something will appear there soon...",
-                color = AppColors.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                color = AppColors.textMuted,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
             )
         }
     }

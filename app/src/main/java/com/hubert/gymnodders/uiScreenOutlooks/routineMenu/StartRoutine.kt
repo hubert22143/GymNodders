@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Circle
@@ -60,6 +61,7 @@ import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.logic.Workout.Workout
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.Dimens
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter", "SuspiciousIndentation")
@@ -116,64 +118,69 @@ fun StartRoutine(currentTemplate: TemplateManagerViewModel,
 }
 @Composable
 fun TopBarContent(currentTemplate: Template, onDeleteWorkout: () -> Unit, onSaveWorkout: () -> Unit){
-    Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).statusBarsPadding().padding(5.dp),
+    Row(modifier = Modifier
+        .fillMaxWidth()
+        .background(AppColors.surface)
+        .statusBarsPadding()
+        .padding(horizontal = Dimens.spaceMd, vertical = Dimens.spaceSm),
         verticalAlignment = Alignment.CenterVertically){
         IconButton(onClick = {onDeleteWorkout()}){
             Icon(
-                modifier = Modifier.scale(2f),
+                modifier = Modifier.size(Dimens.iconLg),
                 imageVector = Icons.Default.Delete,
-                tint = AppColors.Red,
+                tint = AppColors.error,
                 contentDescription = "Delete current workout"
             )
         }
-        Column(modifier = Modifier.weight(0.5f).padding(start = 35.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = Dimens.spaceLg)) {
             Text(
                 currentTemplate.name,
-                lineHeight = 30.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.SansSerif
+                color = AppColors.textPrimary
             )
         }
-
-        Box(modifier = Modifier.weight(0.5f),
-            contentAlignment = Alignment.CenterEnd) {
-            Button(
-                modifier = Modifier.padding(3.dp),
-                shape = RectangleShape,
-                colors = ButtonColors(
-                    containerColor = AppColors.Green,
-                    contentColor = AppColors.White,
-                    disabledContentColor = AppColors.White,
-                    disabledContainerColor = AppColors.Green
-                ), onClick = {onSaveWorkout()}) {
-                Text(
-                    "FINISH",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 19.sp
-                )
-            }
+        Button(
+            modifier = Modifier.padding(Dimens.spaceXs),
+            shape = RoundedCornerShape(Dimens.radiusSm),
+            colors = ButtonColors(
+                containerColor = AppColors.primary,
+                contentColor = AppColors.textPrimary,
+                disabledContentColor = AppColors.textPrimary,
+                disabledContainerColor = AppColors.primary.copy(alpha = 0.6f)
+            ),
+            onClick = {onSaveWorkout()}
+        ) {
+            Text(
+                "FINISH",
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp
+            )
         }
     }
 }
 @Composable
 fun bottomBarContent(template: Template, onBottomBarDotClick: (Int) -> Unit,currentIndex: Int){
-    Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).navigationBarsPadding().padding(20.dp),
+    Row(modifier = Modifier
+        .fillMaxWidth()
+        .background(AppColors.surface)
+        .navigationBarsPadding()
+        .padding(Dimens.spaceLg),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically){
-        template.exercises.mapIndexed { index,exercise ->
-            IconButton(modifier = Modifier.padding(10.dp),
+        template.exercises.mapIndexed { index, _ ->
+            IconButton(modifier = Modifier.padding(Dimens.spaceSm),
                 onClick = {onBottomBarDotClick(index)}) {
                 Icon(
-                    imageVector =if(index == currentIndex ) Icons.Default.Circle else Icons.Outlined.Circle,
-                    modifier = Modifier.size(25.dp),
-                    contentDescription = "Current shown exercise"
+                    imageVector = if(index == currentIndex) Icons.Default.Circle else Icons.Outlined.Circle,
+                    modifier = Modifier.size(Dimens.iconSm),
+                    tint = if(index == currentIndex) AppColors.primary else AppColors.textMuted,
+                    contentDescription = "Exercise ${index + 1}"
                 )
             }
         }
-
     }
 }
 @Composable
@@ -193,22 +200,27 @@ fun mainContent(modifier: Modifier, exercise: Workout,
 }
 @Composable
 fun displayRoutineData(currentExercise: Workout,exercisesLeft: Int,getCurrentTime: () -> String){
-    Card(modifier = Modifier.fillMaxWidth().padding(20.dp),
-         colors = CardDefaults.cardColors(
-             containerColor = AppColors.menuDarker,
-             contentColor = AppColors.White
-         ),
-        border = BorderStroke(2.dp, AppColors.menuMuchDarker)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(15.dp)){
+    Card(modifier = Modifier
+        .fillMaxWidth()
+        .padding(Dimens.spaceLg),
+        shape = RoundedCornerShape(Dimens.radiusMd),
+        colors = CardDefaults.cardColors(
+            containerColor = AppColors.surface,
+            contentColor = AppColors.textPrimary
+        ),
+        border = BorderStroke(Dimens.dividerThin, AppColors.surfaceDark)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Dimens.spaceLg)){
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween){
-                Text(text = "Time Spent", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Rest Time", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Exercises Left", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Time Spent", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = AppColors.textMuted)
+                Text("Rest Time", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = AppColors.textMuted)
+                Text("Exercises Left", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = AppColors.textMuted)
             }
-            Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween){
-                Text(text = getCurrentTime(), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("${currentExercise.restTime}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(modifier = Modifier.clickable{},text = "${exercisesLeft}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(Dimens.spaceSm))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween){
+                Text(text = getCurrentTime(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppColors.textPrimary)
+                Text("${currentExercise.restTime}s", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppColors.textPrimary)
+                Text(text = "$exercisesLeft", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppColors.primary)
             }
         }
     }
@@ -221,9 +233,9 @@ fun displayExerciseData(currentExercise: Workout,
                         onRemoveSet: () -> Unit,
                         onCompleteSet: () -> Unit,
                         onStateChange: (SetExercise) -> Unit){
-    Column(modifier = Modifier.fillMaxWidth().padding(20.dp)){
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.spaceLg)){
         displayCurrentExerciseInfo(currentExercise)
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(Dimens.spaceXl))
         displayCurrentExerciseSets(currentExercise,
             onWeightChange = onWeightChange,
             onRepetitionsChange = onRepetitionsChange,
@@ -231,27 +243,39 @@ fun displayExerciseData(currentExercise: Workout,
             onRemoveSet = onRemoveSet,
             onCompleteSet = onCompleteSet,
             onStateChange = onStateChange
-            )
+        )
     }
 }
 @Composable
 fun displayCurrentExerciseInfo(currentExercise: Workout){
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        IconButton(modifier = Modifier.weight(0.3f), onClick = {}) {
+    Row(modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
+    ) {
+        Card(
+            shape = RoundedCornerShape(Dimens.radiusSm),
+            colors = CardDefaults.cardColors(containerColor = AppColors.surfaceVariant)
+        ) {
             Icon(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.size(48.dp).padding(Dimens.spaceSm),
                 imageVector = Icons.Default.Image,
-                contentDescription = "Exercise Icon"
+                contentDescription = "Exercise Icon",
+                tint = AppColors.textMuted
             )
         }
-        Text(currentExercise.name, fontSize = 18.sp, fontWeight = FontWeight.Bold,fontFamily = FontFamily.Serif)
-        Box(modifier = Modifier.weight(0.7f).padding(horizontal = 30.dp), contentAlignment = Alignment.CenterEnd) {
-            IconButton(onClick = {}) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Exercise options"
-                )
-            }
+        Text(
+            currentExercise.name,
+            modifier = Modifier.weight(1f),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = AppColors.textPrimary
+        )
+        IconButton(onClick = {}) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "Exercise options",
+                tint = AppColors.textMuted
+            )
         }
     }
 }
@@ -262,47 +286,44 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
                                onAddSet: () -> Unit,
                                onCompleteSet: () -> Unit,
                                onStateChange: (SetExercise) -> Unit){
-        Row(modifier = Modifier.fillMaxWidth().background(AppColors.menuDarker).padding(15.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                "SET",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
-            )
-            Text(
-                "PB",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
-            )
-            Text(
-                "VOLUME",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
-            )
-            Text(
-                "REPS",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
-            )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(AppColors.surface, RoundedCornerShape(topStart = Dimens.radiusMd, topEnd = Dimens.radiusMd))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceMd),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("SET", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AppColors.textMuted, modifier = Modifier.weight(1f))
+            Text("PB", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AppColors.textMuted, modifier = Modifier.weight(1f))
+            Text("KG", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AppColors.textMuted, modifier = Modifier.weight(1f))
+            Text("REPS", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AppColors.textMuted, modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(48.dp))
         }
+    }
     LazyColumn(modifier = Modifier.fillMaxWidth().height(300.dp)) {
-        itemsIndexed(currentExercise.sets,key = {_,item -> item.id}){index,item ->
+        itemsIndexed(currentExercise.sets, key = { _, item -> item.id }) { index, item ->
             Row(
-                modifier = Modifier.fillMaxWidth().background(if(item.isCompleted) AppColors.menuDarker else AppColors.menuNoticeablyDarker),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(if (item.isCompleted) AppColors.surface else AppColors.surfaceVariant),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    IconButton(onClick = {}) {
-                        Text(text = "${index + 1}", fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "${index + 1}",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (item.isCompleted) AppColors.primary else AppColors.textPrimary
+                    )
                 }
                 previousInput("...", {}, modifier = Modifier.weight(1f))
                 weightInput(
-                    item.weight.toString(),
+                    item.weight,
                     onValueChange = { newWeight ->
                         val weightRegex = Regex("^\\d{0,4}$")
                         if (newWeight.matches(weightRegex)) {
@@ -311,12 +332,16 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
                     },
                     modifier = Modifier.weight(1f)
                 )
-                repetitionsInput(item.repetitions.toString(), onValueChange = { newRepetitons ->
-                    val repsRegex = Regex("^\\d{0,4}$")
-                    if (newRepetitons.matches(repsRegex))
-                        onRepetitionsChange(newRepetitons, item) }, modifier = Modifier.weight(1f))
-                checkBoxInput(modifier = Modifier.weight(1f), item = item,onStateChange = onStateChange)
-
+                repetitionsInput(
+                    item.repetitions,
+                    onValueChange = { newRepetitions ->
+                        val repsRegex = Regex("^\\d{0,4}$")
+                        if (newRepetitions.matches(repsRegex))
+                            onRepetitionsChange(newRepetitions, item)
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+                checkBoxInput(modifier = Modifier.weight(1f), item = item, onStateChange = onStateChange)
             }
         }
     }
@@ -325,7 +350,8 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
             onRemoveSet = onRemoveSet,
             onAddSet = onAddSet,
             onCompleteSet = onCompleteSet,
-            modifier = Modifier.align(Alignment.BottomCenter))
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 @Composable
@@ -392,24 +418,38 @@ fun repetitionsInput(value: String,onValueChange: (String) -> Unit,modifier: Mod
     placeholder = "0"
 )
 @Composable
-fun displayCurrentExerciseOptions(onRemoveSet: () -> Unit,onAddSet: () -> Unit,onCompleteSet: () -> Unit,modifier: Modifier){
-    Row(modifier = modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceAround){
-        Button(shape = RectangleShape, colors = ButtonColors(
-            containerColor = AppColors.Red,
-            contentColor = AppColors.White,
-            disabledContentColor = AppColors.White,
-            disabledContainerColor = AppColors.Red),
-            modifier = Modifier.weight(1f),onClick = onRemoveSet) {
-            Text("Remove set", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+fun displayCurrentExerciseOptions(onRemoveSet: () -> Unit, onAddSet: () -> Unit, onCompleteSet: () -> Unit, modifier: Modifier){
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(Dimens.spaceMd),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
+    ){
+        Button(
+            shape = RoundedCornerShape(Dimens.radiusSm),
+            colors = ButtonColors(
+                containerColor = AppColors.error,
+                contentColor = AppColors.textPrimary,
+                disabledContentColor = AppColors.textPrimary,
+                disabledContainerColor = AppColors.error.copy(alpha = 0.6f)
+            ),
+            modifier = Modifier.weight(1f),
+            onClick = onRemoveSet
+        ) {
+            Text("Remove Set", fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
-        Spacer(Modifier.width(20.dp))
-        Button(shape = RectangleShape, colors = ButtonColors(
-            containerColor = AppColors.Green,
-            contentColor = AppColors.White,
-            disabledContentColor = AppColors.White,
-            disabledContainerColor = AppColors.Red),modifier = Modifier.weight(1f),
-            onClick = onAddSet) {
-            Text("Add Set", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Button(
+            shape = RoundedCornerShape(Dimens.radiusSm),
+            colors = ButtonColors(
+                containerColor = AppColors.primary,
+                contentColor = AppColors.textPrimary,
+                disabledContentColor = AppColors.textPrimary,
+                disabledContainerColor = AppColors.primary.copy(alpha = 0.6f)
+            ),
+            modifier = Modifier.weight(1f),
+            onClick = onAddSet
+        ) {
+            Text("Add Set", fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
     }
 }
