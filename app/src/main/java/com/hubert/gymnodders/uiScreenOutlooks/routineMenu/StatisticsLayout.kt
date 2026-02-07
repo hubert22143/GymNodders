@@ -34,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.component1
+import androidx.core.graphics.component2
 import com.hubert.gymnodders.logic.DTO.TemplateStorage
 import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
@@ -45,17 +47,9 @@ import com.hubert.gymnodders.ui.theme.AppColors
 @Composable
 fun StatisticsLayout(modifier: Modifier, viewModel: TemplateManagerViewModel, workout: PerformedWorkout?, onExitSummary: () -> Unit){
     if (workout != null) {
-        val workoutStatistics = mutableMapOf(
-            "DURATION" to workout.workoutDuration,
-            "TOTAL EXERCISES" to workout.template.exercises.size,
-            "SETS" to viewModel.getTotalAmountOfFinishedSets(workout.template),
-            "TOTAL REPETITIONS" to viewModel.getTotalAmountOfTotalRepetitions(workout.template),
-            "HEAVIEST WEIGHT" to viewModel.getHighestAmountOfWeightCarried(workout.template),
-            "TOTAL CARRIED" to viewModel.getTotalAmountLifted(workout.template)
-        )
-        val totalSets = viewModel.getTotalAmountOfSets(workout.template)
-        val totalFinishedSets = viewModel.getTotalAmountOfFinishedSets(workout.template)
-        val progress = viewModel.returnWorkoutPercentageProgress(totalFinishedSets, totalSets)
+        val workoutStatistics = viewModel.getSummary(workout.template)
+        val workoutEntries = listOf(workoutStatistics.totalSets,workoutStatistics.finishedSets,workoutStatistics.totalReps,workoutStatistics.highestWeight,workoutStatistics.totalVolume)
+        val progress = viewModel.returnWorkoutPercentageProgress(workoutStatistics.finishedSets,workoutStatistics.totalSets)
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -166,7 +160,7 @@ fun StatisticsLayout(modifier: Modifier, viewModel: TemplateManagerViewModel, wo
                             )
                         }
                     }
-                    items(workoutStatistics.toList().chunked(2)) {
+                    items(workoutEntries.chunked(2)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -185,7 +179,7 @@ fun StatisticsLayout(modifier: Modifier, viewModel: TemplateManagerViewModel, wo
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        key,
+                                        text = "$key",
                                         fontWeight = FontWeight.Bold,
                                         color = AppColors.White,
                                         fontSize = 12.sp
@@ -288,13 +282,13 @@ fun StatisticsExerciseLayout(exercise: Workout){
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = set.weight,
+                                text = set.weight.toString(),
                                 color = AppColors.Black,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = set.repetitions,
+                                text = set.repetitions.toString(),
                                 color = AppColors.Black,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold

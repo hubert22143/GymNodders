@@ -234,24 +234,30 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
     fun returnWorkoutPercentageProgress(finishedSets: Int, totalSets: Int) : Float{
         return if(totalSets > 0) finishedSets.toFloat() / totalSets else 0f
     }
+    fun getSummary(template: Template) : WorkoutSummary{
+        val allSets = template.exercises.flatMap { it.sets }
+        if(allSets.isEmpty()) return WorkoutSummary()
+        return WorkoutSummary(
+            totalSets = allSets.size,
+            finishedSets = allSets.count { it.isCompleted },
+            totalReps = allSets.sumOf { it.repetitions },
+            highestWeight = allSets.maxOf { it.weight },
+            totalVolume = allSets.sumOf { it.weight * it.repetitions }
 
+        )
 
-    fun getTotalAmountOfSets(template: Template) : Int{
-        return template.exercises.sumOf { it.sets.size}
-    }
-    fun getTotalAmountOfFinishedSets(template: Template) : Int{
-        return template.exercises.sumOf { it.sets.count { it.isCompleted } }
-    }
-    fun getTotalAmountOfTotalRepetitions(template: Template) : Int {
-        return template.exercises.sumOf {
-            it.sets.sumOf { it.repetitions.toInt() }
-        }
-    }
-    fun getHighestAmountOfWeightCarried(template: Template) : Int{
-        return template.exercises.flatMap { it.sets }.maxOf { it.weight.toInt() }
-    }
-    fun getTotalAmountLifted(template: Template) : Int{
-        return template.exercises.flatMap { it.sets }.sumOf { it.weight.toInt() }
     }
 
 }
+
+data class Stat(
+    val label: String,
+    val value: Int
+)
+data class WorkoutSummary(
+    val totalSets: Stat = ("Total Sets"),
+    val finishedSets: Stat = 0,
+    val totalReps: Stat = 0,
+    val highestWeight: Stat = 0,
+    val totalVolume: Stat = 0
+)

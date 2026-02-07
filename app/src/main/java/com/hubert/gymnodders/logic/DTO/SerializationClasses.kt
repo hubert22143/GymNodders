@@ -33,8 +33,8 @@ data class WorkoutDto(
 @Serializable
 data class SetExerciseDto(
     val id: String,
-    val weight: String,
-    val repetitions: String
+    val weight: Int,
+    val repetitions: Int
 )
 fun PerformedWorkout.toDto() : PerformedWorkoutDto {
     return PerformedWorkoutDto(

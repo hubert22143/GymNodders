@@ -32,7 +32,11 @@ object TemplateEditor {
                 currentExercise.copy(
                     sets = currentExercise.sets.map { currentSet ->
                         if (currentSet.id == setExercise.id) {
-                            currentSet.copy(weight = newWeight)
+                            if(newWeight == "") {
+                                return@map currentSet.copy(weight = 0)
+
+                            }
+                            currentSet.copy(weight = newWeight.toInt())
                         } else {
                             currentSet
                         }
@@ -49,8 +53,11 @@ object TemplateEditor {
             if (currentExercise.id == exercise.id) {
                 currentExercise.copy(
                     sets = currentExercise.sets.map { currentSet ->
+                        if(newRepetitions == ""){
+                            return@map currentSet.copy(repetitions = 0)
+                        }
                         if (currentSet.id == setExercise.id) {
-                            currentSet.copy(repetitions = newRepetitions)
+                            currentSet.copy(repetitions = newRepetitions.toInt())
                         } else {
                             currentSet
                         }

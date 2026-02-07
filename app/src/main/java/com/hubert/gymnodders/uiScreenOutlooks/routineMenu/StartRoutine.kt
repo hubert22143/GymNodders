@@ -302,7 +302,7 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
                 }
                 previousInput("...", {}, modifier = Modifier.weight(1f))
                 weightInput(
-                    item.weight,
+                    item.weight.toString(),
                     onValueChange = { newWeight ->
                         val weightRegex = Regex("^\\d{0,4}$")
                         if (newWeight.matches(weightRegex)) {
@@ -311,7 +311,7 @@ fun displayCurrentExerciseSets(currentExercise: Workout, onWeightChange: (String
                     },
                     modifier = Modifier.weight(1f)
                 )
-                repetitionsInput(item.repetitions, onValueChange = { newRepetitons ->
+                repetitionsInput(item.repetitions.toString(), onValueChange = { newRepetitons ->
                     val repsRegex = Regex("^\\d{0,4}$")
                     if (newRepetitons.matches(repsRegex))
                         onRepetitionsChange(newRepetitons, item) }, modifier = Modifier.weight(1f))

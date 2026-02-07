@@ -106,8 +106,8 @@ fun ExerciseLayout(exercise: Workout,
                                 .weight(1f)
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center)
-                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weight , onValueChange = {onUpdateWeight(it,set)}, label = "WEIGHT")
-                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitions, onValueChange = { onUpdateRepetitions(it,set)}, label = "REPS")
+                            NumberWeightInputField(modifier = Modifier.weight(1f), value = set.weight.toString() , onValueChange = {onUpdateWeight(it,set)}, label = "WEIGHT")
+                            NumberRepetitionsInputField(modifier = Modifier.weight(1f), value = set.repetitions.toString(), onValueChange = { onUpdateRepetitions(it,set)}, label = "REPS")
                         Icon(
                             modifier = Modifier.size(33.dp)
                                 .clickable {
