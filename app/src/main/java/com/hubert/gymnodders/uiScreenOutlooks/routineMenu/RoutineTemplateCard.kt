@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.hubert.gymnodders.logic.Template.Template
 import com.hubert.gymnodders.logic.TemplateManager.TemplateManagerViewModel
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -64,44 +65,44 @@ fun RoutineTemplateCard(viewModel: TemplateManagerViewModel,
         modifier = Modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bringIntoViewRequester = bringIntoViewRequester)
-            .padding(8.dp)
+            .padding(Dimens.spaceSm)
             .animateContentSize()
-            .clickable{ expanded = !expanded
-                       if(expanded){
-                            coroutineScope.launch {
-                                 delay(300)
-                                 bringIntoViewRequester.bringIntoView()
-                            }
-                       }},
-        shape = RoundedCornerShape(10.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = AppColors.menuMuchDarker
-        )
-    ){
-        Row(modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween){
-            Column(modifier = Modifier.weight(1f).padding(5.dp)) {
+            .clickable {
+                expanded = !expanded
+                if (expanded) {
+                    coroutineScope.launch {
+                        delay(300)
+                        bringIntoViewRequester.bringIntoView()
+                    }
+                }
+            },
+        shape = RoundedCornerShape(Dimens.radiusMd),
+        colors = CardDefaults.cardColors(containerColor = AppColors.surfaceDark)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(Dimens.spaceMd),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    modifier = Modifier.padding(3.dp),
-                    text = "Template Name: ${template.name}",
-                    color = AppColors.DarkWhite,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif
+                    text = template.name,
+                    color = AppColors.textPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.size(Dimens.spaceXs))
+                Text(
+                    text = if (template.daysActive.isNotEmpty()) template.daysActive.joinToString(", ") else "No days set",
+                    color = AppColors.textMuted,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
-                    modifier = Modifier.padding(3.dp),
-                    text = "Workout Days: ${template.daysActive}",
-                    color = AppColors.DarkWhite,
+                    text = "${template.exercises.count()} exercises",
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    modifier = Modifier.padding(3.dp),
-                    text = "Number of exercises: ${template.exercises.count()}",
-                    fontSize = 13.sp,
-                    color = AppColors.DarkWhite,
-                    fontWeight = FontWeight.Bold,
+                    color = AppColors.textMuted,
+                    fontWeight = FontWeight.Medium
                 )
             }
             Box {
@@ -109,90 +110,84 @@ fun RoutineTemplateCard(viewModel: TemplateManagerViewModel,
                     Icon(
                         imageVector = Icons.Default.Settings,
                         contentDescription = "Settings Icon",
-                        tint = AppColors.DarkWhite,
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .size(25.dp)
+                        tint = AppColors.textMuted,
+                        modifier = Modifier.size(Dimens.iconMd)
                     )
                 }
-                if(popupState){
-                    DropdownMenu(expanded = true,
-                        onDismissRequest = {popupState = false},
+                if (popupState) {
+                    DropdownMenu(
+                        expanded = true,
+                        onDismissRequest = { popupState = false },
                         containerColor = AppColors.Transparent,
                         tonalElevation = 0.dp,
-                        shadowElevation = 0.dp) {
+                        shadowElevation = 0.dp
+                    ) {
                         MyTemplateSettingsOptions(
-                            onEditClick = {popupState = false;onEditClick()},
-                            onDeleteClick = {popupState = false;viewModel.removeTemplate(template)},
-                            onCopyClick = {popupState = false;viewModel.createCopyOfTemplate(template)},
-                            onReorderClick = {popupState = false}
+                            onEditClick = { popupState = false; onEditClick() },
+                            onDeleteClick = { popupState = false; viewModel.removeTemplate(template) },
+                            onCopyClick = { popupState = false; viewModel.createCopyOfTemplate(template) },
+                            onReorderClick = { popupState = false }
                         )
                     }
                 }
             }
         }
-        if(expanded){
-            Column(modifier = Modifier.fillMaxWidth().background(color = AppColors.menuDarker).padding(2.dp)) {
-            template.exercises.map { exercise ->
-                        Row(modifier = Modifier
-                            .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically){
-                            Text(
-                                modifier = Modifier.padding(3.dp),
-                                text = "ICON",
-                                fontSize = 16.sp,
-                                color = AppColors.DarkWhite,
-                                fontWeight = FontWeight.Bold,
-
-                            )
-                            Box(modifier = Modifier.width(200.dp)) {
-                                Text(
-                                    modifier = Modifier.padding(3.dp),
-                                    text = "Exercise Name:${exercise.name}",
-                                    color = AppColors.DarkWhite,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-
-                            LazyColumn(modifier = Modifier.padding(5.dp).heightIn(max = 75.dp)) {
-                                itemsIndexed(exercise.sets) {index, item ->
-                                    Column {
-                                        Text(
-                                            text = "S: ${index + 1}",
-                                            color = AppColors.Green,
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                        Text(
-                                            text = "W: ${item.weight}",
-                                            color = AppColors.DarkWhite,
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                        Text(
-                                            text = "R: ${item.repetitions}",
-                                            color = AppColors.DarkWhite,
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                    }
+        if (expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(color = AppColors.surface)
+                    .padding(Dimens.spaceMd)
+            ) {
+                template.exercises.forEach { exercise ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = Dimens.spaceXs),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+                        ) {
+                            Card(
+                                shape = RoundedCornerShape(Dimens.radiusSm),
+                                colors = CardDefaults.cardColors(containerColor = AppColors.surfaceVariant)
+                            ) {
+                                Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                                    Text("IC", color = AppColors.textMuted, fontSize = 12.sp)
                                 }
                             }
+                            Text(
+                                text = exercise.name,
+                                color = AppColors.textSecondary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
-                Spacer(Modifier.size(10.dp))
-            }
-                Button(modifier = Modifier.fillMaxWidth().padding(0.dp),
+                        Text(
+                            text = "${exercise.sets.size} sets",
+                            color = AppColors.primary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                Spacer(Modifier.size(Dimens.spaceMd))
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
                     colors = ButtonColors(
-                        containerColor = AppColors.globalLightBlue,
-                        contentColor = AppColors.White,
-                        disabledContentColor = AppColors.White,
-                        disabledContainerColor = AppColors.globalLightBlue
+                        containerColor = AppColors.primary,
+                        contentColor = AppColors.textPrimary,
+                        disabledContentColor = AppColors.textPrimary,
+                        disabledContainerColor = AppColors.primary.copy(alpha = 0.6f)
                     ),
-                    shape = RectangleShape,
-                    onClick = {onStartRoutine(template)}) {
-                    Text("START ROUTINE", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    shape = RoundedCornerShape(Dimens.radiusSm),
+                    onClick = { onStartRoutine(template) }
+                ) {
+                    Text("START ROUTINE", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -205,55 +200,42 @@ fun MyTemplateSettingsOptions(
     onCopyClick: () -> Unit,
     onReorderClick: () -> Unit
 ) {
-    Card(shape = RoundedCornerShape(5.dp)) {
+    Card(
+        shape = RoundedCornerShape(Dimens.radiusSm),
+        colors = CardDefaults.cardColors(containerColor = AppColors.surfaceDark)
+    ) {
         Column(modifier = Modifier.width(IntrinsicSize.Max)) {
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onEditClick() }
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onEditClick() }
+                    .padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceMd)
             ) {
-                Text(
-                    text = "Edit",
-                    color = AppColors.Black,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = "Edit", color = AppColors.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onDeleteClick() }
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onDeleteClick() }
+                    .padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceMd)
             ) {
-                Text(
-                    text = "Delete",
-                    color = AppColors.Black,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = "Delete", color = AppColors.error, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onCopyClick() }
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onCopyClick() }
+                    .padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceMd)
             ) {
-                Text(
-                    text = "Copy",
-                    color = AppColors.Black,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = "Copy", color = AppColors.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onReorderClick() }
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onReorderClick() }
+                    .padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceMd)
             ) {
-                Text(
-                    text = "Reorder Exercises",
-                    color = AppColors.Black,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = "Reorder Exercises", color = AppColors.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
     }

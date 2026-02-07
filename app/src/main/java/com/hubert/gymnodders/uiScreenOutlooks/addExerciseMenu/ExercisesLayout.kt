@@ -55,6 +55,7 @@ import com.hubert.gymnodders.logic.ExerciseDatabase.ExerciseDatabase
 import com.hubert.gymnodders.logic.ExerciseDefinition.ExerciseDefinition
 import com.hubert.gymnodders.logic.Muscles.Muscle
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.Dimens
 
 
 @Composable
@@ -140,35 +141,36 @@ fun ExercisesLayout(modifier: Modifier,
 @Composable
 fun SearchInput(viewModel: ExerciseMenuModel, onTextChange: (String) -> Unit){
     TextField(
-        modifier = Modifier.clip(RoundedCornerShape(16.dp)).fillMaxWidth(0.9f),
+        modifier = Modifier
+            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .fillMaxWidth(0.9f),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = AppColors.globalLightBlue,
-            unfocusedContainerColor = AppColors.GrayDark,
-            focusedTextColor = AppColors.DarkWhite,
-            unfocusedTextColor = AppColors.DarkWhite,
-            focusedPlaceholderColor = AppColors.globalLightBlue,
-            unfocusedPlaceholderColor = AppColors.Gray,
+            focusedContainerColor = AppColors.surface,
+            unfocusedContainerColor = AppColors.neutral500,
+            focusedTextColor = AppColors.textSecondary,
+            unfocusedTextColor = AppColors.textSecondary,
+            focusedPlaceholderColor = AppColors.textMuted,
+            unfocusedPlaceholderColor = AppColors.textMuted,
             focusedIndicatorColor = AppColors.Transparent,
             unfocusedIndicatorColor = AppColors.Transparent,
-            cursorColor = AppColors.White.copy(alpha = 1f)
+            cursorColor = AppColors.textPrimary
         ),
         value = viewModel.searchText,
         onValueChange = onTextChange,
-        placeholder = {Text("Search exercises")},
+        placeholder = { Text("Search exercises", color = AppColors.textMuted) },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = "Search for an exercise",
-                tint = AppColors.DarkWhite
+                tint = AppColors.textSecondary
             )
         },
         trailingIcon = {
-            /// add navigation through exercises tab
-            IconButton({}) {
+            IconButton(onClick = {}) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
                     contentDescription = "How to navigate through search menu",
-                    tint = AppColors.DarkWhite.copy(alpha = 0.8f)
+                    tint = AppColors.textMuted
                 )
             }
         }
@@ -196,30 +198,49 @@ fun ShowEveryExercise(viewModel: ExerciseMenuModel,updateFavoriteState: (Exercis
 }
 @Composable
 fun ExerciseCard(exercise: ExerciseDefinition, onStarClick: () -> Unit, onExerciseClick: (String) -> Unit){
-    Row(modifier = Modifier.padding(15.dp).clickable{onExerciseClick(exercise.name)}
-        .fillMaxWidth()
-        .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically){
-        Card(shape = RoundedCornerShape(10.dp)) {
+    Row(
+        modifier = Modifier
+            .padding(Dimens.spaceMd)
+            .clickable { onExerciseClick(exercise.name) }
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+        verticalAlignment = Alignment.CenterVertically
+    ){
+        Card(
+            shape = RoundedCornerShape(Dimens.radiusMd),
+            colors = CardDefaults.cardColors(containerColor = AppColors.surfaceVariant)
+        ) {
             Icon(
-                modifier = Modifier.size(65.dp),
+                modifier = Modifier.size(56.dp).padding(Dimens.spaceSm),
                 imageVector = Icons.Default.Image,
-                contentDescription = "Exercise Icon"
+                contentDescription = "Exercise Icon",
+                tint = AppColors.textMuted
             )
         }
-        Column(modifier = Modifier.fillMaxHeight(),verticalArrangement = Arrangement.Center){
-            Text(exercise.name, fontWeight = FontWeight.Bold, fontSize = 18.sp,color = AppColors.DarkWhite)
-            Text(exercise.category, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = AppColors.Gray)
+        Column(
+            modifier = Modifier.fillMaxHeight().weight(1f),
+            verticalArrangement = Arrangement.Center
+        ){
+            Text(
+                exercise.name,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = AppColors.textSecondary
+            )
+            Text(
+                exercise.category,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                color = AppColors.textMuted
+            )
         }
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd){
-            IconButton(onClick = onStarClick) {
-                Icon(
-                    imageVector = if(exercise.isMarked) Icons.Default.Star else Icons.Default.Star,
-                    tint = if(exercise.isMarked) AppColors.menuMuchDarker else AppColors.Gray,
-                    contentDescription = "Exercise Info"
-                )
-            }
+        IconButton(onClick = onStarClick) {
+            Icon(
+                imageVector = if(exercise.isMarked) Icons.Filled.Star else Icons.Outlined.Star,
+                tint = if(exercise.isMarked) AppColors.secondary else AppColors.textMuted,
+                contentDescription = "Favorite exercise"
+            )
         }
     }
 }
@@ -231,33 +252,39 @@ fun FilterExercises(onCategoryClick: () -> Unit,
                     onMuscleChange: () -> String){
     Row(modifier = Modifier
         .fillMaxWidth()
-        .padding(top = 7.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        Button(modifier = Modifier
-            .weight(1f),
-            onClick = {onCategoryClick()},
+        .padding(top = Dimens.spaceSm),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+    ) {
+        Button(
+            modifier = Modifier.weight(1f),
+            onClick = { onCategoryClick() },
+            shape = RoundedCornerShape(Dimens.radiusSm),
             colors = ButtonDefaults.buttonColors(
-                containerColor = AppColors.GrayDark,
-                contentColor = AppColors.DarkWhite
-            )) {
+                containerColor = AppColors.neutral500,
+                contentColor = AppColors.textSecondary
+            )
+        ) {
             Text(
                 text = onCategoryChange(),
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
-                color = AppColors.DarkWhite
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                maxLines = 1
             )
         }
-        Button(modifier = Modifier
-            .weight(1f),
-            onClick = {onMusclesClick()},
+        Button(
+            modifier = Modifier.weight(1f),
+            onClick = { onMusclesClick() },
+            shape = RoundedCornerShape(Dimens.radiusSm),
             colors = ButtonDefaults.buttonColors(
-                containerColor = AppColors.GrayDark,
-                contentColor = AppColors.DarkWhite
-            )) {
+                containerColor = AppColors.neutral500,
+                contentColor = AppColors.textSecondary
+            )
+        ) {
             Text(
                 text = onMuscleChange(),
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                maxLines = 1
             )
         }
     }

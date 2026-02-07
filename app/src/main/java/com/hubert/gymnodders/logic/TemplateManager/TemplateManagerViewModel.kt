@@ -248,7 +248,7 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
         }
     }
     fun getHighestAmountOfWeightCarried(template: Template) : Int{
-        return template.exercises.flatMap { it.sets }.maxOf { it.weight.toInt() }
+        return template.exercises.flatMap { it.sets }.maxOfOrNull { it.weight.toInt() } ?: 0
     }
     fun getTotalAmountLifted(template: Template) : Int{
         return template.exercises.flatMap { it.sets }.sumOf { it.weight.toInt() }

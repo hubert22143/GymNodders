@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -30,6 +33,7 @@ import com.hubert.gymnodders.logic.Navigation.NavigationType
 import com.hubert.gymnodders.logic.WorkoutManager.WorkoutManagerViewModel
 import com.hubert.gymnodders.logic.WorkoutManager.WorkoutManagerViewModelFactory
 import com.hubert.gymnodders.ui.theme.AppColors
+import com.hubert.gymnodders.ui.theme.Dimens
 import com.hubert.gymnodders.uiScreenOutlooks.addExerciseMenu.ExerciseMenuInitial
 import com.hubert.gymnodders.uiScreenOutlooks.appStartingMenu.MenuLayout
 import com.hubert.gymnodders.uiScreenOutlooks.historyMenu.HistoryMenuInitializer
@@ -75,31 +79,34 @@ fun AppBaseLayout(viewModel: CurrentInstanceViewModel = CurrentInstanceViewModel
 @Composable
 fun BottomMenuLayout(selectedType: NavigationType,
                      onTypeChange: (NavigationType) -> Unit){
-    HorizontalDivider(thickness = 2.dp, color = AppColors.Gray)
+    HorizontalDivider(thickness = Dimens.dividerThin, color = AppColors.neutral600)
     Row(modifier = Modifier
         .fillMaxWidth()
-        .background(AppColors.BottomMenuLayout)
+        .background(AppColors.background)
         .navigationBarsPadding(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically){
         val navigationList = NavigationType.entries.toTypedArray()
         navigationList.forEach{
             val isSelected = it.title == selectedType.title
-            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).clickable{ onTypeChange(it) },
+            Column(modifier = Modifier
+                .padding(horizontal = Dimens.spaceMd, vertical = Dimens.spaceSm)
+                .clickable{ onTypeChange(it) },
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center) {
+                verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
                 Icon(
                     painter = painterResource(it.iconResId),
                     contentDescription = it.name,
-                    tint = if (isSelected) AppColors.SelectedButtonColor else AppColors.UnselectedButtonColor,
+                    modifier = Modifier.size(Dimens.iconMd),
+                    tint = if (isSelected) AppColors.primary else AppColors.unselected
                 )
                 Text(
                     text = it.title,
-                    color = if (isSelected) AppColors.SelectedButtonColor else AppColors.UnselectedButtonColor
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (isSelected) AppColors.primary else AppColors.unselected
                 )
             }
         }
-
     }
-
 }
