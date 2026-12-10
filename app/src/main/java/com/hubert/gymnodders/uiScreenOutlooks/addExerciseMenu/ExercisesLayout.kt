@@ -61,7 +61,6 @@ import com.hubert.gymnodders.ui.theme.Dimens
 @Composable
 fun ExerciseMenuInitial(modifier: Modifier){
     ExercisesScreenHandler(modifier, onExerciseRowClick = {
-        //todozrobienia
     })
 }
 enum class ExerciseScreen{
@@ -189,7 +188,6 @@ fun ShowEveryExercise(viewModel: ExerciseMenuModel,updateFavoriteState: (Exercis
         items(viewModel.currentExercises, key = {it.id}){ exercise ->
             ExerciseCard(exercise, onStarClick = {updateFavoriteState(exercise)},
                 onExerciseClick = { onExerciseClick(exercise) }
-                //cossiemawydarzyc
             )
             HorizontalDivider(thickness = 2.dp, color = AppColors.GrayDark)
 
