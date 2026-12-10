@@ -1,4 +1,3 @@
-
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -18,8 +17,8 @@ android {
         applicationId = "com.hubert.gymnodders"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.61.2"
+        versionCode = 11
+        versionName = "0.61.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
