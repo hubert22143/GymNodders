@@ -1,3 +1,4 @@
+
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -10,14 +11,15 @@ plugins {
 
 android {
     namespace = "com.hubert.gymnodders"
-    compileSdk = 35
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.hubert.gymnodders"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 9
-        versionName = "0.61.1"
+        targetSdk = 36
+        versionCode = 10
+        versionName = "0.61.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
