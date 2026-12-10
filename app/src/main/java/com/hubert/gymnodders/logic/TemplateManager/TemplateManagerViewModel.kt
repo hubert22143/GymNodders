@@ -203,7 +203,6 @@ class TemplateManagerViewModel(private val storage: TemplateStorage) : ViewModel
         saveTemplates()
     }
     fun saveCurrentWorkout() : PerformedWorkout{
-        //timer snapshot, to be sent further into history...
         val totalTimeSpent = _uiState.value.workoutDuration.uiState.value.totalTime
         val currentTemplate = _uiState.value.currentlyStartingTemplate
 
