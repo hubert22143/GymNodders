@@ -64,7 +64,7 @@ fun RoutineMenu(modifier: Modifier,currentNavModel: CurrentInstanceViewModel,wor
             RoutineScreen.MAIN -> RoutineMenuInitializer(
                 modifier,
                 viewModel = viewModel,
-                onAddRoutine = {//
+                onAddRoutine = {
                     routineScreen = RoutineScreen.ADD},
                 onEditClick = { template ->
                     viewModel.currentlyEditingTemplate(template)
